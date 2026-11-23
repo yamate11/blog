@@ -175,6 +175,21 @@
 
 <article class="post-entry"> 
   <header class="entry-header">
+    <h2 class="entry-hint-parent">sort() と stable_sort()
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p>C&#43;&#43; の std::sort() は stable ではない．
+サイズ N の vector A に，値 0 と 1 をランダムに入れて，comp(i, j) := A[i] &lt; A[j] とした comp を用いて ソートしてみた． N = 16 では stable なソートをするようだが，N = 32 では stable ではなかった． O0 でも O2 でも同じようである．
+当然，std::stable_sort() は，stable である．
+性能は，だいたい 2 倍くらい違うようである．上記の内容のコードで，$N = 2^{20}$ のとき， std::sort は 200ms くらい．std::stable_sort は 400ms くらい． $N = 2^{18}$ だとどちらも 10 ms 以下で，気にするほどの違いではないようだ．</p>
+  </div>
+  <footer class="entry-footer">2026-11-23   yamate11</footer>
+  <a class="entry-link" aria-label="post link to sort() と stable_sort()" href="https://yamate11.github.io/blog/posts/2026/11-23-stable-sort/"></a>
+</article>
+
+<article class="post-entry"> 
+  <header class="entry-header">
     <h2 class="entry-hint-parent">Wavelet 行列ライブラリ
     </h2>
   </header>
@@ -369,21 +384,6 @@ $(0, 0)$ から $(a, b)$ へのパスでそれまでに直線を触らないも�
   </div>
   <footer class="entry-footer">2026-06-23   (初版 2025-09-09)   yamate11</footer>
   <a class="entry-link" aria-label="post link to Cartesian Tree" href="https://yamate11.github.io/blog/posts/2025/09-09-cartesian-tree/"></a>
-</article>
-
-<article class="post-entry"> 
-  <header class="entry-header">
-    <h2 class="entry-hint-parent">ABC462-G Completely Wrong
-    </h2>
-  </header>
-  <div class="entry-content">
-    <p>ほぼ公式解説のコピーです．
-問題概要 問題へのリンク 以下では 0-based index とする．
-長さ $N$ の整数列 $C$, $G$ で，$0 \leq C_i &lt; N$，$0 \leq G_i &lt; N$ であるものが与えられる． $0, 1, \dots, N - 1$ の順列 $P$ で，すべての $i$ について $C_{P_i} \neq G_i$ となるものの個数を mod 998244353 で求めよ．$1 \leq N \leq 2\times 10^5$．
-解 $S_i := \{ P \mid C_{P_i} = G_i \}$ とすれば，求めるものは $\bigcap_{i \in \bar{N}} {S_i}^{\text{C}}$ なので，包除原理により $ \sum \left\{ (-1)^{|X|} \biggl|\bigcap_{i \in X} {S_i} \biggr| \;\middle|\; X \subseteq \bar{N} \right\} $ を求めれば良い． 包除原理についてはこのblogの記事 参照．...</p>
-  </div>
-  <footer class="entry-footer">2026-06-14   yamate11</footer>
-  <a class="entry-link" aria-label="post link to ABC462-G Completely Wrong" href="https://yamate11.github.io/blog/posts/2026/06-14-abc462-g/"></a>
 </article>
 <footer class="page-footer">
   <nav class="pagination">

@@ -6,8 +6,18 @@
     <description>Recent content on yamate11のブログ</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en</language>
-    <lastBuildDate>Mon, 16 Nov 2026 00:00:00 +0000</lastBuildDate>
+    <lastBuildDate>Mon, 23 Nov 2026 10:40:29 +0900</lastBuildDate>
     <atom:link href="https://yamate11.github.io/blog/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>sort() と stable_sort()</title>
+      <link>https://yamate11.github.io/blog/posts/2026/11-23-stable-sort/</link>
+      <pubDate>Mon, 23 Nov 2026 10:40:29 +0900</pubDate>
+      <guid>https://yamate11.github.io/blog/posts/2026/11-23-stable-sort/</guid>
+      <description>C++ の std::sort() は stable ではない．
+サイズ N の vector A に，値 0 と 1 をランダムに入れて，comp(i, j) := A[i] &amp;lt; A[j] とした comp を用いて ソートしてみた． N = 16 では stable なソートをするようだが，N = 32 では stable ではなかった． O0 でも O2 でも同じようである．
+当然，std::stable_sort() は，stable である．
+性能は，だいたい 2 倍くらい違うようである．上記の内容のコードで，$N = 2^{20}$ のとき， std::sort は 200ms くらい．std::stable_sort は 400ms くらい． $N = 2^{18}$ だとどちらも 10 ms 以下で，気にするほどの違いではないようだ．</description>
+    </item>
     <item>
       <title>Wavelet 行列ライブラリ</title>
       <link>https://yamate11.github.io/blog/posts/2025/05-17-wavelet-matrix-lib/</link>

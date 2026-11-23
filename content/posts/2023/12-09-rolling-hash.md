@@ -154,7 +154,8 @@ T の要素に対するハッシュ値が，
 T から RHVal へのキャスト (u64へのキャスト) で良い場合には，次のように定義することもできる．
 
 ```cpp
-RollingHashGen<T, nullptr_t> rh(0, min_base);        
+RollingHashGen<T, nullptr_t> rh;
+RollingHashGen<T, nullptr_t> rh(base, min_base);        // base や min_base を指定したい場合
 ```
 
 なお，上で述べた，文字列を対象とした RollingHash 型は，
