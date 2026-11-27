@@ -6,8 +6,15 @@
     <description>Recent content in Tags on yamate11のブログ</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en</language>
-    <lastBuildDate>Mon, 21 Sep 2026 16:29:16 +0900</lastBuildDate>
+    <lastBuildDate>Fri, 27 Nov 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="https://yamate11.github.io/blog/tags/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>セグメント木</title>
+      <link>https://yamate11.github.io/blog/tags/%E3%82%BB%E3%82%B0%E3%83%A1%E3%83%B3%E3%83%88%E6%9C%A8/</link>
+      <pubDate>Fri, 27 Nov 2026 00:00:00 +0000</pubDate>
+      <guid>https://yamate11.github.io/blog/tags/%E3%82%BB%E3%82%B0%E3%83%A1%E3%83%B3%E3%83%88%E6%9C%A8/</guid>
+      <description></description>
+    </item>
     <item>
       <title>swag</title>
       <link>https://yamate11.github.io/blog/tags/swag/</link>
@@ -62,13 +69,6 @@
       <link>https://yamate11.github.io/blog/tags/trie/</link>
       <pubDate>Sat, 11 Jul 2026 00:00:00 +0000</pubDate>
       <guid>https://yamate11.github.io/blog/tags/trie/</guid>
-      <description></description>
-    </item>
-    <item>
-      <title>セグメント木</title>
-      <link>https://yamate11.github.io/blog/tags/%E3%82%BB%E3%82%B0%E3%83%A1%E3%83%B3%E3%83%88%E6%9C%A8/</link>
-      <pubDate>Wed, 03 Jun 2026 00:00:00 +0000</pubDate>
-      <guid>https://yamate11.github.io/blog/tags/%E3%82%BB%E3%82%B0%E3%83%A1%E3%83%B3%E3%83%88%E6%9C%A8/</guid>
       <description></description>
     </item>
     <item>
