@@ -214,3 +214,63 @@ $f_i(s + c) = \sum_{j} \alpha_{ij} f_j(s) + \beta_i$
 
 このコードで計算が行われる．最終行の `vals.num` は，受理される整数の数を表す．
 $f$ の和を求める場合には，代わりに `vals.val` を用いる．
+
+## ユーティリティ
+
+```cpp
+string keta_util::string_dec(const string& s)
+string& keta_util::string_dec_self(string& s)
+string keta_util::string_inc(const string& s)
+string& keta_util::string_inc_self(string& s)
+```
+
+「$A$ 以上 $B$ 以下の数で...」といった場合には，$B$ 以下の答から$A - 1$ 以下の答を引くことになる．
+文字列に対して$1$減らしたり増やしたりする関数である．`_self` つきは，引数自体を変更する．
+ついてないものは，計算結果を返す．
+
+## デバッグ
+
+### トレース
+
+ソースコード中に次を指定すると，遷移や状態のトレースが，標準エラー出力に出力される．
+大量になる可能性があるので，リダイレクトした方が良い．
+
+```cpp
+  SET_DEBUG_LEVEL(4);
+```
+
+止めるには，次のようにする．
+
+```cpp
+  SET_DEBUG_LEVEL(1);
+```
+
+4 の代わりに 2 や 3 を指定すると，出力される量が減る．
+
+### 正解比較
+
+ketaDP に，次のメンバ関数がある:
+
+```cpp
+bool cmp_single(ll upto, auto exp) const
+```
+
+exp にはつぎのかたちの関数を指定する:
+
+```cpp
+    auto exp = [&](const string& n) -> tuple<state_tp, SS, bool> { ... };
+```
+
+つまり，正の整数を表す文字列 $n$ を受け取って，次を返す関数である:
+* その文字列が属すべき状態 $s$
+* この整数に対する $f$ の値
+* $s$ が受理状態かどうか
+
+upto には整数を指定する．
+
+この関数 cmp_single は，1 以上 upto 以下の整数に対し，その整数を表す文字列1つをオートマトンに読ませ，
+最終的に遷移した状態 $s$ と $f$ の値と $s$ が受理状態かどうかを計算し，exp による結果と比較する．
+異なる結果となる整数がみつかった場合には，トレース情報を標準エラー出力に出力して，false を返す．
+upto までのすべての整数で比較結果が一致した場合には true を返す．
+
+
