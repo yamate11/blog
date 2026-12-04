@@ -11,3 +11,206 @@ categories: ["topic"]
 
 エントリ [桁DPのコーディング](https://yamate11.github.io/blog/posts/2021/07-06-digitdp/)
 の方針でライブラリを書いた．
+
+[ソース](https://github.com/yamate11/compprog-clib/blob/master/keta.cc)
+
+正の整数を表す，不要な leading-zero の無い文字列を読む DFA を用意する．
+「1以上ある整数以下の」整数を表す文字列であって，この DFA が受理するものの数を求めるのが基本的な機能である．
+
+また，このような文字列 $s$ を引数に取る関数 $f$ であって，文字 $c$ に対して，
+$f(s + c) = \alpha(s, c) f(s) + \beta(s, c)$
+と書けるものについて，受理される $s$ に対する $f(s)$ の和を求めることもできる．
+典型例としては，$f(s + c) = 10 f(s) + c$
+で定義される $f$ を使うことで，受理されるものの数値としての和を求めることができる．
+$f$ を複数個定義することもできる．その場合には，
+$f_i(s + c) = \sum_{j} \alpha_{ij}(s, c) f_j(s) + \beta_i(s, c)$ 
+と書けることが必要である．
+
+## 使用法
+
+### テンプレート
+
+まず，このテンプレートを貼り付けて，`@@@` の部分を埋めていく．
+
+```cpp
+  string N; cin >> N;
+
+  int base = 10;                // @@@ or 2 or whatever
+  constexpr bool state_dynamic = false;   // @@@ or true if you have sparce states
+  constexpr int dimsize = @@@;
+  using state_tp = array<ll, dimsize>;
+  state_tp dims{@@@};           // size for each dimension.  e.g. state_dp dims{10, 3};
+  state_tp init_state{@@@};     // initial state
+  using S = @@@;                // type for calculation;  typically Fp or ll
+  using SS = S;                 // @@@ or array<S, 3> or whatever
+
+  auto trans = [&]([[maybe_unused]] state_tp state,
+                   [[maybe_unused]] bool az, 
+                   [[maybe_unused]] ll d) -> state_tp {
+    auto [@@@] = state;
+
+    @@@
+      
+  };
+  auto val_update = [&]([[maybe_unused]] state_tp state,
+                        [[maybe_unused]] SS old_val, 
+                        [[maybe_unused]] S old_num, 
+                        [[maybe_unused]] bool az,
+                        [[maybe_unused]] ll d) -> SS {
+    auto [@@@] = state; 
+
+    @@@
+
+  };
+  auto is_acc = [&]([[maybe_unused]] state_tp state) -> bool {
+    auto [@@@] = state;
+
+    @@@
+
+  };
+  ketaDP<S, SS, dimsize, state_dynamic, decltype(trans), decltype(val_update), decltype(is_acc)>
+    kdp(base, dims, init_state, trans, val_update, is_acc);
+  auto vals = kdp.run(N);
+  cout << vals.num << "\n"; // @@@ or vals.val or whatever
+```
+
+### テンプレートの説明
+
+```cpp
+  string N; cin >> N:
+```
+
+1以上N以下の整数に対して計算をする．N は文字列を用いる．
+
+```cpp
+  int base = 10;                // @@@ or 2 or whatever
+```
+
+10進法か2進法か (それ以外か) を指定する．
+
+```cpp
+  constexpr bool state_dynamic = false;   // @@@ or true if you have sparce states
+```
+
+状態を最初に全部作るか，必要に応じて作るか．前者は array で，後者は unordered_map で実装．
+通常 false (前者) で良い．
+
+```cpp
+  constexpr int dimsize = @@@;
+  using state_tp = array<ll, dimsize>;
+```
+
+`dimsize` は状態の次元．1つの状態は，`state_tp` 型で表現される．
+
+たとえば「ジグザグ数」で，「末尾の数字」と「上昇・下降・先頭」状態を表現したいのなら，
+`dimsize` は 2 にとる．状態 `state_tp s;` について `auto [digit, direction] = s;` というように使うことになる．
+
+多くの場合 `dimsize` の値は $1$ だろうが，その場合にも状態は `ll` ではなく，
+`array<ll, 1>` で表される．
+
+```cpp
+  state_tp dims{@@@};           // size for each dimension.  e.g. state_dp dims{10, 3};
+```
+
+各次元のサイズ．ジグザグ数の例では，`dims{10, 3}` と指定すれば良い．
+
+```cpp
+  state_tp init_state{@@@};     // initial state
+```
+
+初期状態．空文字列に対する状態を指定する．
+
+適当な初期状態があればもちろんそれを指定するし，なければ任意に選んで良い (後述 az フラグを参照)．
+
+```cpp
+  using S = @@@;                // type for calculation;  typically Fp or ll
+```
+
+計算に用いる型．この型で文字列の数を表すので，実質上，`ll` か `Fp` しか指定できない．
+
+```cpp
+  using SS = S;                 // @@@ or array<S, 3> or whatever
+```
+
+文字列の数のほかに，各状態で管理する数値を格納する型．
+「文字列の数」も当然各状態で管理する必要があるが，それはライブラリが面倒をみる．
+ここでは，それ以外の数値を格納する型を指定する．
+
+* 典型的なのは，「... を満たす数値の和」を求めるとき．
+  その状態にある文字列が表す数値の和を保存したいので，`SS` として `S` を指定する．
+* 格納するものがないことも多い．現在の実装では特に配慮していないので，`SS` としては `S` を指定しておく(ダミー)．
+* n 種類を格納する場合には，`array<S, n>` を指定する．
+* その他の型が指定されることは想定していない．
+
+```cpp
+  auto trans = [&]([[maybe_unused]] state_tp state,
+                   [[maybe_unused]] bool az, 
+                   [[maybe_unused]] ll d) -> state_tp {
+    auto [@@@] = state;
+    @@@
+  };
+```
+
+遷移関数．状態 `state` で数字 `d` を読んだときに遷移する状態を返す．
+* `d` は `char` ではなく `ll` で与えられる．
+* 返す型は `state_tp` なので，`dimsize` が 1 であっても，`return 8;` などではなく，
+  `return {8};` などと書く必要がある．
+* 与えられる現在の状態 `state` も同じ型なので，`auto [k] = state;` などと書いて取り出す．  
+* 引数 az には，初期状態 (空文字列) のときには true が，そうでないときには false が与えられる．
+  適切な初期状態があるときにはこのフラグは使わなくてすむ．
+
+特別な返却値として `dims` (各次元のサイズ) を返すこともできる．
+これは，特定の不受理状態で，そこからの遷移はセルフループのみであるものを表す．
+
+
+```cpp
+  auto val_update = [&]([[maybe_unused]] state_tp state,
+                        [[maybe_unused]] SS old_val, 
+                        [[maybe_unused]] S old_num, 
+                        [[maybe_unused]] bool az,
+                        [[maybe_unused]] ll d) -> SS {
+    auto [@@@] = state; 
+    @@@
+  };
+```
+
+各状態で管理する数値の遷移にともなう更新を表す関数
+
+* `state`, `az`, `d` は 関数 `trans` と同じ．
+* `old_val` は，遷移元の状態に格納されている数値 (群)．
+* `old_num` は，遷移元の状態に格納されている「文字列の数」
+
+この関数 `val_update` は，だいたい，冒頭に述べた $f$ を実装する．
+$f(s + c) = \alpha f(s) + \beta$ として，
+$\alpha$ に `old_val` を乗じたものに，
+<span style="color: red;"> __$\beta$ に `old_num` を乗じて__</span>
+加えたものを返却する．
+冒頭にあげた，数値としての和を得る場合であれば，
+`return 10 * old_val +`<span style="color: red;">`d * old_num;`</span> となる．
+これは，格納されているものが該当する文字列に対する$f$の値の和であって，
+$\sum_{s} f(s + c) = \alpha \sum_s f(s) + \beta \sum_s 1$
+となるからである．
+
+$f$ が複数個ある場合も同じで，
+$f_i(s + c) = \sum_{j} \alpha_{ij} f_j(s) + \beta_i$
+であれば，$\beta_i$ に `old_num` を乗じる．
+
+```cpp
+  auto is_acc = [&]([[maybe_unused]] state_tp state) -> bool {
+    auto [@@@] = state;
+    @@@
+  };
+```
+
+状態が受理状態であるか (true) そうでないか (false) を返す．
+なお，初期状態の受理/不受理は意味がない．(1以上の整数を扱うから)
+
+```cpp
+  ketaDP<S, SS, dimsize, state_dynamic, decltype(trans), decltype(val_update), decltype(is_acc)>
+    kdp(base, dims, init_state, trans, val_update, is_acc);
+  auto vals = kdp.run(N);
+  cout << vals.num << "\n"; // @@@ or vals.val or whatever
+```
+
+このコードで計算が行われる．最終行の `vals.num` は，受理される整数の数を表す．
+$f$ の和を求める場合には，代わりに `vals.val` を用いる．
