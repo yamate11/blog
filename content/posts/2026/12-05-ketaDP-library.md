@@ -6,7 +6,7 @@ date: "2026-12-05T05:56:52+09:00"
 tags: []
 categories: ["topic"]
 # categories: ["solution"]
-# summary: "要約を書いておく．ここには問題タイトル等は不要" 
+summary: "DFAを意識的に書く桁DPの書き方にもとづくライブラリ"
 showtoc: true
 tocopen: true
 ---

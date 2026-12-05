@@ -164,12 +164,7 @@
     </h2>
   </header>
   <div class="entry-content">
-    <p>(おことわり: 私の他のライブラリに依存しているので，これ単独では使えません)
-概要 エントリ 桁DPのコーディング の方針でライブラリを書いた．
-ソース 正の整数を表す，不要な leading-zero の無い文字列を読む DFA を用意する． 「1以上ある整数以下の」整数を表す文字列であって，この DFA が受理するものの数を求めるのが基本的な機能である．
-また，このような文字列 $s$ を引数に取る関数 $f$ であって，文字 $c$ に対して， $f(s &#43; c) = \alpha(s, c) f(s) &#43; \beta(s, c)$ と書けるものについて，受理される $s$ に対する $f(s)$ の和を求めることもできる． 典型例としては，$f(s &#43; c) = 10 f(s) &#43; c$ で定義される $f$ を使うことで，受理されるものの数値としての和を求めることができる． $f$ を複数個定義することもできる．その場合には， $f_i(s &#43; c) = \sum_{j} \alpha_{ij}(s, c) f_j(s) &#43; \beta_i(s, c)$ と書けることが必要である．
-使用法 テンプレート まず，このテンプレートを貼り付けて，@@@ の部分を埋めていく．
-string N; cin &gt;&gt; N; int base = 10; // @@@ or 2 or whatever constexpr bool state_dynamic = false; // @@@ or true if you have sparce states constexpr int dimsize = @@@; using state_tp = array&lt;ll, dimsize&gt;; state_tp dims{@@@}; // size for each dimension....</p>
+    <p>DFAを意識的に書く桁DPの書き方にもとづくライブラリ</p>
   </div>
   <footer class="entry-footer">2026-12-05   yamate11</footer>
   <a class="entry-link" aria-label="post link to 桁DPのライブラリ" href="https://yamate11.github.io/blog/posts/2026/12-05-ketadp-library/"></a>
