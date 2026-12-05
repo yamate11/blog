@@ -11,6 +11,8 @@ showtoc: true
 tocopen: true
 ---
 
+(おことわり: 私の他のライブラリに依存しているので，これ単独では使えません)
+
 ## 概要
 
 エントリ [桁DPのコーディング](https://yamate11.github.io/blog/posts/2021/07-06-digitdp/)
@@ -117,7 +119,7 @@ $f_i(s + c) = \sum_{j} \alpha_{ij}(s, c) f_j(s) + \beta_i(s, c)$
   state_tp dims{@@@};           // size for each dimension.  e.g. state_dp dims{10, 3};
 ```
 
-各次元のサイズ．ジグザグ数の例では，`dims{10, 3}` と指定すれば良い．
+各次元のサイズ．ジグザグ数の例では，`dims{10, 3, M}` と指定すれば良い．
 
 ```cpp
   state_tp init_state{@@@};     // initial state
