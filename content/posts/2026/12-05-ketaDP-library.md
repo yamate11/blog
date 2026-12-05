@@ -106,9 +106,9 @@ $f_i(s + c) = \sum_{j} \alpha_{ij}(s, c) f_j(s) + \beta_i(s, c)$
 `dimsize` は状態の次元．1つの状態は，`state_tp` 型で表現される．
 
 たとえば
-「[ジグザグ数](https://atcoder.jp/contests/joi2012yo/tasks/joi2012yo_f)」で，
-「末尾の数字」と「上昇・下降・先頭」状態を表現したいのなら，
-`dimsize` は 2 にとる．状態 `state_tp s;` について `auto [digit, direction] = s;` というように使うことになる．
+「[ジグザグ数](https://atcoder.jp/contests/joi2012yo/tasks/joi2012yo_f)」では，
+「末尾の数字」と「上昇・下降・先頭」と「Mで割った剰余」の3つを表現したいので，
+`dimsize` は 3 にとる．状態 `state_tp s;` について `auto [digit, direction, mod] = s;` というように使うことになる．
 
 多くの場合 `dimsize` の値は $1$ だろうが，その場合にも状態は `ll` ではなく，
 `array<ll, 1>` で表される．
