@@ -7,7 +7,11 @@ tags: []
 categories: ["topic"]
 # categories: ["solution"]
 # summary: "要約を書いておく．ここには問題タイトル等は不要" 
+showtoc: true
+tocopen: true
 ---
+
+## 概要
 
 エントリ [桁DPのコーディング](https://yamate11.github.io/blog/posts/2021/07-06-digitdp/)
 の方針でライブラリを書いた．
@@ -68,8 +72,7 @@ $f_i(s + c) = \sum_{j} \alpha_{ij}(s, c) f_j(s) + \beta_i(s, c)$
     @@@
 
   };
-  ketaDP<S, SS, dimsize, state_dynamic, decltype(trans), decltype(val_update), decltype(is_acc)>
-    kdp(base, dims, init_state, trans, val_update, is_acc);
+  auto kdp = make_ketaDP<S, SS, dimsize, state_dynamic>(base, dims, init_state, trans, val_update, is_acc);
   auto vals = kdp.run(N);
   cout << vals.num << "\n"; // @@@ or vals.val or whatever
 ```
@@ -102,7 +105,9 @@ $f_i(s + c) = \sum_{j} \alpha_{ij}(s, c) f_j(s) + \beta_i(s, c)$
 
 `dimsize` は状態の次元．1つの状態は，`state_tp` 型で表現される．
 
-たとえば「ジグザグ数」で，「末尾の数字」と「上昇・下降・先頭」状態を表現したいのなら，
+たとえば
+「[ジグザグ数](https://atcoder.jp/contests/joi2012yo/tasks/joi2012yo_f)」で，
+「末尾の数字」と「上昇・下降・先頭」状態を表現したいのなら，
 `dimsize` は 2 にとる．状態 `state_tp s;` について `auto [digit, direction] = s;` というように使うことになる．
 
 多くの場合 `dimsize` の値は $1$ だろうが，その場合にも状態は `ll` ではなく，
@@ -206,14 +211,16 @@ $f_i(s + c) = \sum_{j} \alpha_{ij} f_j(s) + \beta_i$
 なお，初期状態の受理/不受理は意味がない．(1以上の整数を扱うから)
 
 ```cpp
-  ketaDP<S, SS, dimsize, state_dynamic, decltype(trans), decltype(val_update), decltype(is_acc)>
-    kdp(base, dims, init_state, trans, val_update, is_acc);
+  auto kdp = make_ketaDP<S, SS, dimsize, state_dynamic>(base, dims, init_state, trans, val_update, is_acc);
   auto vals = kdp.run(N);
   cout << vals.num << "\n"; // @@@ or vals.val or whatever
 ```
 
 このコードで計算が行われる．最終行の `vals.num` は，受理される整数の数を表す．
 $f$ の和を求める場合には，代わりに `vals.val` を用いる．
+
+なお，N には正の整数を表す文字列を与える必要があるが，例外として `""` と `"0"` は許している．
+これらが与えられたときの返却値は num も val も ゼロクリアされている．
 
 ## ユーティリティ
 
@@ -274,3 +281,164 @@ upto には整数を指定する．
 upto までのすべての整数で比較結果が一致した場合には true を返す．
 
 
+## 例
+
+### TPDC E - 数
+
+[問題へのリンク](https://atcoder.jp/contests/tdpc/tasks/tdpc_number)
+
+問題概要: N 以下の正整数であって、十進法表記したときの各桁の数の和が 
+D の倍数であるものの個数を mod 1,000,000,007 で求めよ
+
+```cpp
+  using Fp = FpA;
+
+  auto solve = [&](ll D, const string& N) {
+    int base = 10;
+    constexpr bool state_dynamic = false;
+    constexpr int dimsize = 1;
+    using state_tp = array<ll, dimsize>;
+    state_tp dims{D};
+    state_tp init_state{0};
+    using S = Fp;
+    using SS = S;
+
+    auto trans = [&](state_tp state, bool, ll d) -> state_tp {
+      auto [k] = state;
+      return {(k + d) % D};
+    };
+    auto val_update = [&](state_tp, SS, S, bool, ll) -> SS { return 0; };
+    auto is_acc = [&](state_tp state) -> bool {
+      auto [k] = state;
+      return k == 0;
+    }
+    auto kdp = make_ketaDP<S, SS, dimsize, state_dynamic>(base, dims, init_state, trans, val_update, is_acc);
+    auto vals = kdp.run(N);
+    return vals.num;
+  };
+
+  assert(solve(3, "100") == 33);
+  assert(solve(7, "123456789012345678901234567890") == 468357804);
+```
+
+### 第11回日本情報オリンピック予選 F - ジグザグ数
+
+[問題へのリンク](https://atcoder.jp/contests/joi2012yo/tasks/joi2012yo_f)
+
+問題概要: 2947 や 513 や 4 のように，増加と減少を交互に繰り返す数をジグザグ数と呼ぶ．5228 や 44 はジグザグ数ではない．
+$A$ 以上 $B$ 以下の $M$ の倍数のジグザグ数の個数を mod 10000 で求めよ．
+$1 \leq A \leq B \leq 10^{500}$，$1 \leq M \leq 500$．
+
+```cpp
+  using Fp = FpG<10000, ll>;
+  const ll FIRST = 0;
+  const ll UP = 1;
+  const ll DOWN = 2;
+
+  auto solve = [&](const string& A, const string& B, ll M) -> Fp {
+    int base = 10;
+    constexpr bool state_dynamic = false;
+    constexpr int dimsize = 3;
+    using state_tp = array<ll, dimsize>;
+    state_tp dims{10, 3, M};
+    state_tp init_state{0, 0, 0};
+    using S = Fp;
+    using SS = S;
+
+    auto trans = [&](state_tp state, bool az, ll d) -> state_tp {
+      auto [k, tp, m] = state;
+      auto bottom = dims;
+      if (az) return {d, FIRST, d % M};
+      else {
+        ll new_m = (m * 10 + d) % M;
+        if (tp == FIRST) {
+          if (d > k) return {d, UP, new_m};
+          else if (d < k) return {d, DOWN, new_m};
+          else return bottom;
+        }else if (tp == UP) {
+          if (d < k) return {d, DOWN, new_m};
+          else return bottom;
+        }else if (tp == DOWN) {
+          if (d > k) return {d, UP, new_m};
+          else return bottom;
+        }else assert(0);
+      }
+    };
+    auto val_update = [&](state_tp, SS, S, bool, ll) -> SS { return 0; };
+    auto is_acc = [&](state_tp state) -> bool {
+      auto [k, tp, m] = state;
+      return m == 0;
+    };
+    auto kdp = make_ketaDP<S, SS, dimsize, state_dynamic>(base, dims, init_state, trans, val_update, is_acc);
+    Fp vB = kdp.run(B).num;
+    Fp vA = kdp.run(keta_util::string_dec(A)).num;
+    return vB - vA;
+  };
+
+  assert(solve("100", "200", 5) == 13);
+  assert(solve("6", "1234567", 3) == 246);
+```
+
+
+
+### AWC0200 M - なめらか部分文字列
+
+[問題へのリンク](https://atcoder.jp/contests/awc0200/tasks/awc0200_m)
+
+問題概要:
+  $0 \leq D \leq 9$ なる $D$ が与えられる．
+  非負整数は，十進表記で隣り合う数の差の絶対値がすべて $D$ 以下のとき，「なめらかな数」という．
+  正の整数 $x$ に対し，$f(x)$ を，
+  「$x$ の十進表記の連続部分列であって，leading-zero を除いた文字列が表す非負整数がなめらかな数であるものの数」
+  で定義する (部分列は位置で区別する)．
+  正整数 $N$ ($N \leq 10^{10^5}\\;$) が与えられるので，$f(1) + \dots + f(N)$ を mod $10^9 + 7$ で求めよ．
+
+考察:
+
+* f(s) = (問題で定義されているもの)
+* g(s) = (s の suffix t であって，t は t1 と t2 の連結で，t1 は '0' のみからなり，t2 は ('0' をふくむかもしれず) なめらか と表せるような t の最長の長さ)
+* h(s) = (s の suffix であって，'0' のみからなるものの最長の長さ)
+
+と定義すると，次のようになる．
+
+* $g(s + d) = g(s) + 1\qquad$ (if $|\text{tail}(s) - d| \leq D$)
+* $g(s + d) = h(s) + 1\qquad$ (if $|\text{tail}(s) - d| > D$)
+* $f(s + d) = f(s) + g(s + d)$
+* $h(s + d) = h(s) + 1\qquad$ (if $d = 0$)
+* $h(s + d) = 0\qquad$ (if $d \not= 0$)
+
+これを実装すると次のようになる．
+
+```cpp
+  using Fp = FpA;
+  int base = 10;
+  constexpr bool state_dynamic = false;
+  constexpr int dimsize = 1;
+  using state_tp = array<ll, dimsize>;
+  state_tp dims{10};
+  state_tp init_state{0};
+  using S = Fp;
+  using SS = array<S, 3>;
+
+  auto solve = [&](const string& N, ll D) -> S {
+    auto trans = [&](state_tp, bool, ll d) -> state_tp { return {d}; };
+    auto val_update = [&](state_tp state, SS old_val, S old_num, bool az, ll d) -> SS {
+      auto [x] = state; 
+      auto [old_f, old_g, old_h] = old_val;
+      Fp g = az ? old_num : abs(x - d) <= D ? old_g + old_num : old_h + old_num;
+      Fp f = old_f + g;
+      Fp h = d == 0 ? old_h + old_num : Fp(0);
+      return {f, g, h};
+    };
+    auto is_acc = [&](state_tp) -> bool { return true; };
+    auto kdp = make_ketaDP<S, SS, dimsize, state_dynamic>(base, dims, init_state, trans, val_update, is_acc);
+    auto [f, g, h] = kdp.run(N).val;
+    return f;
+  };
+
+  assert(solve("20", 1) == 34);
+  assert(solve("101", 0) == 206);
+  assert(solve("3141592653589793238462643383279", 2) == 584892474);
+  assert(solve("12345678901234567890123456789012345678901234567890123456789012345678901234567890", 4) == 940477512);
+  assert(solve("1", 9) == 1);
+```
