@@ -354,7 +354,7 @@ void change_root(ll newRoot)
 
 ### 全方位木 (rerooting)
 
-[別記事](http://localhost:5080/blog/posts/2022/08-17-rerooting/) 参照
+[別記事](http://yamate11.github.io/blog/posts/2022/08-17-rerooting/) 参照
 
 
 
