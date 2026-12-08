@@ -19,12 +19,13 @@ summary: "全方位木ライブラリ使用法のメモ"
 木の各ノード $x$ に対して，子供から再帰的に値を計算する状況を考える．
 
 * 子供の値をまとめる演算は，可換モノイド $\mathcal{M} = (M, \oplus, e)$ の演算であるとする．
+* 各ノードの値の型 (つまりは，ルートに格納される値の型) $A$ は，$M$ とは異なっても構わない (同じでも良い)．
 * 子供 $c$ から渡された値 $v_c \in A$ を適宜変換して，$w_c = f(v_c, c, x) \in M$ とした上で，
   モノイド演算を施して 値 $ w = \bigoplus_c w_c  \in M$ を得て，さらにそれを適宜変換した
-  $g(w, x)$ がこのノードの値 $v_x \in A$ になる，という設定とする:
+  $v_x = g(w, x) \in A$ がこのノードの値になる，という設定である:
   $$ v_x = g\left(\bigoplus_c f(v_c, c, x), x\right) $$
 
-$g$ は単に $w$ を返すことも多い．
+$M = A$ で，$g$ が単に $w$ を返したり，$f$ が単に $v_c$ を返すこともある．
 
 ここで問題となるのは，$x$ での値 $v_x$ を計算するには，$x$ を木全体の根と考える必要があるということだ．
 愚直に行うと $\Omega(|T|^2)$ かかってしまう．そこで，次のように計算を進める:
@@ -53,8 +54,8 @@ vector<A> reroot(Tree& tree, const M& unit, auto add, auto mod1, auto mod2)
   * `tree` は，このファイルで定義されている木を表す構造体 `Tree` (以下では $T$ と書く) のオブジェクト
   * `unit` は，モノイド演算の単位元
   * `add` は，モノイド演算 $\oplus: M \times M \to M$
-  * `mod1` は，上の関数 $f: A \times T \times T \to M$
-  * `mod2` は，上の関数 $g: M \times T \to A$
+  * `mod1` は，上の関数 $f: A \times T \times T \to M, (v_c, c, x) \mapsto w_c$
+  * `mod2` は，上の関数 $g: M \times T \to A, (w, x) \mapsto v_x$
 
 なお，$M = A$ で $g(m, x) = m$ のときには，次を使っても良い．
 
