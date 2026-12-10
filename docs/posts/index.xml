@@ -6,8 +6,15 @@
     <description>Recent content in Posts on yamate11のブログ</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en</language>
-    <lastBuildDate>Sat, 05 Dec 2026 05:56:52 +0900</lastBuildDate>
+    <lastBuildDate>Thu, 10 Dec 2026 10:52:49 +0900</lastBuildDate>
     <atom:link href="https://yamate11.github.io/blog/posts/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>PDF</title>
+      <link>https://yamate11.github.io/blog/posts/2026/12-10-memo-pdf/</link>
+      <pubDate>Thu, 10 Dec 2026 10:52:49 +0900</pubDate>
+      <guid>https://yamate11.github.io/blog/posts/2026/12-10-memo-pdf/</guid>
+      <description>PDF関係のメモ</description>
+    </item>
     <item>
       <title>桁DPのライブラリ</title>
       <link>https://yamate11.github.io/blog/posts/2026/12-05-ketadp-library/</link>
