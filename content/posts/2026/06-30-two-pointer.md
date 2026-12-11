@@ -1,8 +1,8 @@
 ---
 author: "yamate11"
 title: "尺取り法について"
-date: "2026-06-30T13:47:37+09:00"
-# date_init: "2026-06-30"
+date: "2026-12-11"
+date_init: "2026-06-30T13:47:37+09:00"
 tags: []
 categories: ["topic"]
 # categories: ["solution"]
@@ -39,6 +39,48 @@ Rationale
 ．決して戻さないと決めておいた方が楽．
 * 変数の値を増やしてみないと性質が成り立つかどうかわからないということがある．
 * b_0 - 1 のときの何かの値が欲しいというケースは，おそらく，少ない．
+
+## テンプレート
+
+種類1:
+
+```cpp
+```
+
+種類2:
+
+```cpp
+  ll N = @@@;     // maybe from input
+  ll l = 0;
+  ll r = 0;
+
+  using val_tp = ll;   // If you need the value of something when cond is satisfied,
+                       // define its type here.
+  val_tp val_sat = 0;  // The variable where the function stores the value of something when cond is satisfied.
+
+  auto inc_l = [&]() -> void {  // procedure just before l is incremented
+    return;
+  };
+  auto inc_r = [&]() -> void {  // procedure just before r is incremented
+    return;
+  };
+  auto cond = [&]() -> bool {   // the condition
+    return @@@;
+  };
+  auto func = [&]() -> void {   // This is called when the condition IS NOT satisfied.
+                                // Typically, add something to the answer, using the value stored
+                                // in val_sat(, which was stored when the condition IS satisfied).
+    // ans += val_sat - l;
+  };
+  auto comp_val_sat = [&]() -> val_tp {   // when cond is satisfied, val_sat is updated by the return value
+                                          // of this function.
+    // return r;
+    return @@@;
+  };
+
+  two_pointers_run_while(N, l, r, inc_l, inc_r, cond, func, val_sat, comp_val);
+```
+
 
 ## 実装
 

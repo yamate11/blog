@@ -6,8 +6,18 @@
     <description>Recent content on yamate11のブログ</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en</language>
-    <lastBuildDate>Thu, 10 Dec 2026 10:52:49 +0900</lastBuildDate>
+    <lastBuildDate>Fri, 11 Dec 2026 00:00:00 +0000</lastBuildDate>
     <atom:link href="https://yamate11.github.io/blog/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>尺取り法について</title>
+      <link>https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/</link>
+      <pubDate>Fri, 11 Dec 2026 00:00:00 +0000</pubDate>
+      <guid>https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/</guid>
+      <description>概要 a &amp;lt;= b なる整数 a, b に関する命題 P(a, b) が単調であるとき，尺取り法を用いることができる．単調な命題は2種類ある．
+種類1 (広い方が成り立ちやすい): P(a, b) かつ a&amp;rsquo; &amp;lt;= a かつ b &amp;lt;= b&amp;rsquo; ならば P(a&amp;rsquo;, b&#39;) 種類2 (狭い方が成り立ちやすい): P(a, b) かつ a &amp;lt;= a&amp;rsquo; かつ b&amp;rsquo; &amp;lt;= b ならば P(a&amp;rsquo;, b&#39;) 種類1 については「各 a について P(a, b) が成り立つ最小の b を求めたい」， 種類2 については「各 a について P(a, b) が成り立つ最大の b を求めたい」という状況になることが多い．
+いくつか実装の選択肢があるので迷ってしまうが，次のように決めておくと良いかもしれない．
+種類2 についても，￢P を考えることによって，種類1 とみなす． こうすると，P(a, b) が成り立たない最小の b が得られてしまうので，b - 1 が求めるものと考える． a を表す変数は，なるべく for ループで回す．(増分が1にできるとはかぎらないが&amp;hellip;.</description>
+    </item>
     <item>
       <title>PDF</title>
       <link>https://yamate11.github.io/blog/posts/2026/12-10-memo-pdf/</link>
@@ -151,16 +161,6 @@ $x \in \mathbb{N}$ に対して $\bar{x} := \{0, 1, \ldots, x-1\}$ と書く． 
       <pubDate>Sat, 11 Jul 2026 00:00:00 +0000</pubDate>
       <guid>https://yamate11.github.io/blog/posts/2025/06-28-trie-with-pointers/</guid>
       <description>ポインタベースの Trie ライブラリ． ソース ポイント ポインタと new で実装．Trie という構造体がノードを表す． 実装上，ノードは増やすだけで，削除はしない． (template parameter で指定する) 3つのモードがある．これらのモードは，メンバ関数 insert / erase / search の振舞に影響する TRIE_SET_SINGLE &amp;hellip; set に相当 TRIE_SET_MULTI &amp;hellip; multiset に相当 TRIE_SET_NONE &amp;hellip; どちらにも該当しない ノードに格納するユーザデータを定義できる (user というフィールドがある) 使用法 using MyTrie = Trie&amp;lt;26, &amp;#39;a&amp;#39;, TRIE_SET_SINGLE&amp;gt;; // 文字種類数，先頭文字，モード MyTrie* root = new MyTrie; // Trie の作成． MyTrie* p1 = root-&amp;gt;insert(&amp;#34;abcde&amp;#34;); // 挿入．必要なノードを作ると同時に，「要素」としても登録． MyTrie* p2 = root-&amp;gt;search(&amp;#34;abc&amp;#34;); // 要素ではないので p2 == nullptr MyTrie* p3 = root-&amp;gt;search(&amp;#34;abcde&amp;#34;); // 要素なので，p3 == p1 MyTrie* p4 = root-&amp;gt;get_node(&amp;#34;abc&amp;#34;); // 要素かどうかに関係なくノードを取る // ノードがないときには nullptr が返るが，この場合は，p4 == p2 になる． assert(p3-&amp;gt;reside == 1); // p3が表す文字列は要素である． assert(p4-&amp;gt;reside == 0); // p4が表す文字列は要素でない． root-&amp;gt;insert(&amp;#34;abab&amp;#34;); root-&amp;gt;insert(&amp;#34;abab&amp;#34;); // いまは SINGLE なので，何も起こらない assert(root-&amp;gt;size_st == 2) // 部分木に存在する要素の数． p3-&amp;gt;erase(); // 要素としての削除．葉であってもノードは削除しない． assert(p3-&amp;gt;reside == 0); assert(p4-&amp;gt;size_st == 1); // 文字列 s の全prefixを処理するループ // 長い方から: for (MyTrie* p = root-&amp;gt;get_node(s); p; p = p-&amp;gt;parent) // .</description>
-    </item>
-    <item>
-      <title>尺取り法について</title>
-      <link>https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/</link>
-      <pubDate>Tue, 30 Jun 2026 13:47:37 +0900</pubDate>
-      <guid>https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/</guid>
-      <description>概要 a &amp;lt;= b なる整数 a, b に関する命題 P(a, b) が単調であるとき，尺取り法を用いることができる．単調な命題は2種類ある．
-種類1 (広い方が成り立ちやすい): P(a, b) かつ a&amp;rsquo; &amp;lt;= a かつ b &amp;lt;= b&amp;rsquo; ならば P(a&amp;rsquo;, b&#39;) 種類2 (狭い方が成り立ちやすい): P(a, b) かつ a &amp;lt;= a&amp;rsquo; かつ b&amp;rsquo; &amp;lt;= b ならば P(a&amp;rsquo;, b&#39;) 種類1 については「各 a について P(a, b) が成り立つ最小の b を求めたい」， 種類2 については「各 a について P(a, b) が成り立つ最大の b を求めたい」という状況になることが多い．
-いくつか実装の選択肢があるので迷ってしまうが，次のように決めておくと良いかもしれない．
-種類2 についても，￢P を考えることによって，種類1 とみなす． こうすると，P(a, b) が成り立たない最小の b が得られてしまうので，b - 1 が求めるものと考える． a を表す変数は，なるべく for ループで回す．(増分が1にできるとはかぎらないが&amp;hellip;.</description>
     </item>
     <item>
       <title>ARC223-D Xpectation of Cards in Hand with Laboratory</title>

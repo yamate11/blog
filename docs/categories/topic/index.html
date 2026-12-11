@@ -160,6 +160,21 @@
 
 <article class="post-entry tag-entry"> 
   <header class="entry-header">
+    <h2 class="entry-hint-parent">尺取り法について
+    </h2>
+  </header>
+  <div class="entry-content">
+    <p>概要 a &lt;= b なる整数 a, b に関する命題 P(a, b) が単調であるとき，尺取り法を用いることができる．単調な命題は2種類ある．
+種類1 (広い方が成り立ちやすい): P(a, b) かつ a’ &lt;= a かつ b &lt;= b’ ならば P(a’, b&#39;) 種類2 (狭い方が成り立ちやすい): P(a, b) かつ a &lt;= a’ かつ b’ &lt;= b ならば P(a’, b&#39;) 種類1 については「各 a について P(a, b) が成り立つ最小の b を求めたい」， 種類2 については「各 a について P(a, b) が成り立つ最大の b を求めたい」という状況になることが多い．
+いくつか実装の選択肢があるので迷ってしまうが，次のように決めておくと良いかもしれない．
+種類2 についても，￢P を考えることによって，種類1 とみなす． こうすると，P(a, b) が成り立たない最小の b が得られてしまうので，b - 1 が求めるものと考える． a を表す変数は，なるべく for ループで回す．(増分が1にできるとはかぎらないが…....</p>
+  </div>
+  <footer class="entry-footer">2026-12-11   (初版 2026-06-30)   yamate11</footer>
+  <a class="entry-link" aria-label="post link to 尺取り法について" href="https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/"></a>
+</article>
+
+<article class="post-entry tag-entry"> 
+  <header class="entry-header">
     <h2 class="entry-hint-parent">桁DPのライブラリ
     </h2>
   </header>
@@ -293,21 +308,6 @@ $x \in \mathbb{N}$ に対して $\bar{x} := \{0, 1, \ldots, x-1\}$ と書く． 
   </div>
   <footer class="entry-footer">2026-07-11   (初版 2025-06-28)   yamate11</footer>
   <a class="entry-link" aria-label="post link to Trie ライブラリ" href="https://yamate11.github.io/blog/posts/2025/06-28-trie-with-pointers/"></a>
-</article>
-
-<article class="post-entry tag-entry"> 
-  <header class="entry-header">
-    <h2 class="entry-hint-parent">尺取り法について
-    </h2>
-  </header>
-  <div class="entry-content">
-    <p>概要 a &lt;= b なる整数 a, b に関する命題 P(a, b) が単調であるとき，尺取り法を用いることができる．単調な命題は2種類ある．
-種類1 (広い方が成り立ちやすい): P(a, b) かつ a’ &lt;= a かつ b &lt;= b’ ならば P(a’, b&#39;) 種類2 (狭い方が成り立ちやすい): P(a, b) かつ a &lt;= a’ かつ b’ &lt;= b ならば P(a’, b&#39;) 種類1 については「各 a について P(a, b) が成り立つ最小の b を求めたい」， 種類2 については「各 a について P(a, b) が成り立つ最大の b を求めたい」という状況になることが多い．
-いくつか実装の選択肢があるので迷ってしまうが，次のように決めておくと良いかもしれない．
-種類2 についても，￢P を考えることによって，種類1 とみなす． こうすると，P(a, b) が成り立たない最小の b が得られてしまうので，b - 1 が求めるものと考える． a を表す変数は，なるべく for ループで回す．(増分が1にできるとはかぎらないが…....</p>
-  </div>
-  <footer class="entry-footer">2026-06-30   yamate11</footer>
-  <a class="entry-link" aria-label="post link to 尺取り法について" href="https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/"></a>
 </article>
 
 <article class="post-entry tag-entry"> 
