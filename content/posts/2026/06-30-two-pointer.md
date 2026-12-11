@@ -45,11 +45,36 @@ Rationale
 種類1:
 
 ```cpp
+  // The code below is based on a template written in my web page:
+  // https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/
+
+  ll N = @@@;     // maybe from input
+  ll l = 0;
+  ll r = 0;
+
+  auto inc_l = [&]() -> void {  // procedure just before l is incremented
+    return;
+  };
+  auto inc_r = [&]() -> void {  // procedure just before r is incremented
+    return;
+  };
+  auto cond = [&]() -> bool {   // the condition
+    return @@@;
+  };
+  auto func = [&]() -> void {   // This is called when the condition becomes satisfied.
+                                // Typically, add something to the answer.
+    // ans += r - l;
+  };
+
+  two_pointers_run_until(N, l, r, inc_l, inc_r, cond, func);
 ```
 
 種類2:
 
 ```cpp
+  // The code below is based on a template written in my web page:
+  // https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/
+
   ll N = @@@;     // maybe from input
   ll l = 0;
   ll r = 0;
@@ -67,9 +92,9 @@ Rationale
   auto cond = [&]() -> bool {   // the condition
     return @@@;
   };
-  auto func = [&]() -> void {   // This is called when the condition IS NOT satisfied.
+  auto func = [&]() -> void {   // This is called when the condition becomes UNsatisfied.
                                 // Typically, add something to the answer, using the value stored
-                                // in val_sat(, which was stored when the condition IS satisfied).
+                                // in val_sat(, which was stored when the condition WAS satisfied).
     // ans += val_sat - l;
   };
   auto comp_val_sat = [&]() -> val_tp {   // when cond is satisfied, val_sat is updated by the return value
@@ -78,7 +103,7 @@ Rationale
     return @@@;
   };
 
-  two_pointers_run_while(N, l, r, inc_l, inc_r, cond, func, val_sat, comp_val);
+  two_pointers_run_while(N, l, r, inc_l, inc_r, cond, func, val_sat, comp_val_sat);
 ```
 
 
