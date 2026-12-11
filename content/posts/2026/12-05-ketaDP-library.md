@@ -39,6 +39,9 @@ $f_i(s + c) = \sum_{j} \alpha_{ij}(s, c) f_j(s) + \beta_i(s, c)$
 まず，このテンプレートを貼り付けて，`@@@` の部分を埋めていく．
 
 ```cpp
+  // The following code was written based on a template described in my web page:
+  // https://yamate11.github.io/blog/posts/2026/12-05-ketadp-library/
+
   string N; cin >> N;
 
   int base = 10;                // @@@ or 2 or whatever
