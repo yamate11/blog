@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en" dir="auto">
+
+<head><meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+<meta name="robots" content="index, follow">
+<title>C&#43;&#43; メモ | yamate11のブログ</title>
+<meta name="keywords" content="">
+<meta name="description" content="C&#43;&#43;関係のメモ">
+<meta name="author" content="yamate11">
+<link rel="canonical" href="https://yamate11.github.io/blog/posts/2026/12-16-cpp-memo/">
+<link crossorigin="anonymous" href="/blog/assets/css/stylesheet.1cabf4e726658e01b1c2e572f9b0a2552b24879e5b5a7c16f47a20dc97b59fd4.css" integrity="sha256-HKv05yZljgGxwuVy&#43;bCiVSskh55bWnwW9Hog3Je1n9Q=" rel="preload stylesheet" as="style">
+<link rel="icon" href="https://yamate11.github.io/blog/favicon.ico">
+<link rel="icon" type="image/png" sizes="16x16" href="https://yamate11.github.io/blog/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="32x32" href="https://yamate11.github.io/blog/favicon-32x32.png">
+<link rel="apple-touch-icon" href="https://yamate11.github.io/blog/apple-touch-icon.png">
+<link rel="mask-icon" href="https://yamate11.github.io/blog/safari-pinned-tab.svg">
+<meta name="theme-color" content="#2e2e33">
+<meta name="msapplication-TileColor" content="#2e2e33">
+<noscript>
+    <style>
+        #theme-toggle,
+        .top-link {
+            display: none;
+        }
+
+    </style>
+    <style>
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --theme: rgb(29, 30, 32);
+                --entry: rgb(46, 46, 51);
+                --primary: rgb(218, 218, 219);
+                --secondary: rgb(155, 156, 157);
+                --tertiary: rgb(65, 66, 68);
+                --content: rgb(196, 196, 197);
+                --code-block-bg: rgb(46, 46, 51);
+                --code-bg: rgb(55, 56, 62);
+                --border: rgb(51, 51, 51);
+            }
+
+            .list {
+                background: var(--theme);
+            }
+
+            .list:not(.dark)::-webkit-scrollbar-track {
+                background: 0 0;
+            }
+
+            .list:not(.dark)::-webkit-scrollbar-thumb {
+                border-color: var(--theme);
+            }
+        }
+
+    </style>
+</noscript>
+<script>
+    MathJax = {
+      tex: {
+        inlineMath: [['$','$'], ['\\(','\\)']],
+        processEscapes: true,
+        tags: "ams",
+        autoload: {
+          color: [],
+          colorV2: ['color']
+        },
+        packages: {'[+]': ['noerrors']}
+      },
+      chtml: {
+        matchFontHeight: false,
+          
+
+      },
+      loader: {
+        load: ['[tex]/noerrors']
+      }
+    };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script"></script>
+
+
+
+<meta property="og:title" content="C&#43;&#43; メモ" />
+<meta property="og:description" content="C&#43;&#43;関係のメモ" />
+<meta property="og:type" content="article" />
+<meta property="og:url" content="https://yamate11.github.io/blog/posts/2026/12-16-cpp-memo/" /><meta property="article:section" content="posts" />
+<meta property="article:published_time" content="2026-12-16T10:29:02+09:00" />
+<meta property="article:modified_time" content="2026-12-16T10:29:02+09:00" /><meta property="og:site_name" content="yamate11のブログ" />
+
+<meta name="twitter:card" content="summary"/>
+<meta name="twitter:title" content="C&#43;&#43; メモ"/>
+<meta name="twitter:description" content="C&#43;&#43;関係のメモ"/>
+
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {
+      "@type": "ListItem",
+      "position":  1 ,
+      "name": "Posts",
+      "item": "https://yamate11.github.io/blog/posts/"
+    }, 
+    {
+      "@type": "ListItem",
+      "position":  2 ,
+      "name": "C++ メモ",
+      "item": "https://yamate11.github.io/blog/posts/2026/12-16-cpp-memo/"
+    }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "C++ メモ",
+  "name": "C\u002b\u002b メモ",
+  "description": "C++関係のメモ",
+  "keywords": [
+    
+  ],
+  "articleBody": "参照 (左辺値，右辺値，const, ….) 表現は型と value category の両方に注意を払う必要がある．\nvalue category lvalue: identityを持ち，通常は再利用されるオブジェクト (Left) xvalue: 既存オブジェクトだが，使い捨て扱いされる (eXpiring) prvalue: 新しく作られた値 (Pure Right) なお，関数呼出の結果については，戻り値型と 1対1 に対応する．\nT t; T f(); T\u0026 g(); T\u0026\u0026 h(); T{} // prvalue t // lvalue move(t) // xvalue f() // prvalue g() // lvalue h() // xvalue const / 非const はまた別の観点である．\nconst T t; t // const lvalue move(t) // const xvalue 参照の初期化 初期化式 作られるもの expr の value category (1) T\u0026 a = expr; lvalue 参照 非const lvalue (2) const T\u0026 a = expr; const lvalue 参照 lvalue / xvalue / prvalue (3) T\u0026\u0026 a = expr; rvalue 参照 非const xvalue / prvalue (4) const T\u0026\u0026 a = expr; const rvalue 参照 xvalue / prvalue (1) では，右辺には lvalue を置かねばならず，それは const であってはいけない．\nT x{10}; const T y{30}; T foo() { ... } T\u0026 a = T{40}; // エラー．prvalue T\u0026 b = foo(); // エラー．prvalue T\u0026 c = x; // OK T\u0026 d = y; // エラー．const lvalue T\u0026 e = move(x); // エラー．xvalue (2) const がつくと話が変わって，ほぼなんでも参照できる． xvalue / prvalue の場合には，一時オブジェクトの寿命が，変数の有効範囲まで延長される．\nconst T\u0026 b = foo(); // b は foo が作成した return object を参照する． // b が生きている間 return object も存在する． b.data = 50; // エラー．b は const const T\u0026 a = T{40}; // 上の b と同様の事情 const T\u0026 c = x; // OK． c.data = 50; // エラー．c は const x.data = 50; // OK． const T\u0026 d = y; // OK． const T\u0026 e = move{x}; // OK だが，あまり使い途はない． (3) prvalue を，変更可能に参照したいときには，この右辺値参照が使える．\nT\u0026\u0026 b = foo(); // (2) の b と同様だが，変更可能． b.data = 50; // OK． (4)の const rvalue 参照は，あまり使い途が無い．\n関数の return での注意 関数 f の復帰値型が T であるとする． f のコード中で，T 型の変数 t を作成し，これを返すことが多いが，その場合には， 最後は return t; と記述して良い．\nNRVO (named return value optimization) が働くときには，copy も move も行われない． 働かないときでも，copy でなく move が選択される． ただし，この t は，ローカル変数でなければならない．構造化束縛は対象外である\nT f() { ... auto\u0026\u0026 [t, s] = g(); // g の復帰値型は pair ... return t; // コピー発生．t はローカル変数ではない． } 上のコードでは，復帰値を作成する際に，T(const T\u0026) が呼ばれてしまう． 最後の行は return move(t); とすべきである．\nなお，下のように return のオペランドで一時オブジェクトを作る場合には，復帰値はそれ自体になるので問題無い:\nreturn T(); また，呼び出し側の T t = f(); というコードでは， 変数 t は，関数 f の復帰値で直接構築されるので，そこでは copy や move は発生しない．\n構造化束縛の考え方 expr の型を T として，構造化束縛がサポートされているとする．たとえば T = pair．\nauto [a, b] = expr; auto\u0026 [a, b] = expr; const auto [a, b] = expr; const auto\u0026 [a, b] = expr; auto\u0026\u0026 [a, b] = expr; などがあるが，これらは，\n(const や \u0026 などが同じ T の指定) tmp = expr; とした後に，tmp.first や tmp.second が a や b で書ける，と思えば良い．\nたとえば\nconst auto\u0026 [a, b] = expr; foo(a); ならば\nconst pair\u003cint, int\u003e\u0026 tmp = expr; foo(tmp.first); といった具合．したがってたとえば bar() が pair を返す場合，\npair\u003cint, int\u003e bar() { ... } auto\u0026 [a, b] = bar(); // エラー auto\u0026\u0026 [a, b] = bar(); // OK となる．T\u0026 は右辺値を束縛できない．\n複数個の参照の初期化条件分岐 a, b を T 型とする． COND が成り立つとき，r1, r2 を a, b への参照，そうでないとき b, a への参照としたい．\nT\u0026 r1 = COND ? a : b; T\u0026 r2 = COND ? b : a; と書いたりするが，下でも良い．\nauto [r1, r2] = COND ? tie(a, b) : tie(b, a) tie(a, b) の復帰値型は tuple であることに注意．\n",
+  "wordCount" : "489",
+  "inLanguage": "en",
+  "datePublished": "2026-12-16T10:29:02+09:00",
+  "dateModified": "2026-12-16T10:29:02+09:00",
+  "author":{
+    "@type": "Person",
+    "name": "yamate11"
+  },
+  "mainEntityOfPage": {
+    "@type": "WebPage",
+    "@id": "https://yamate11.github.io/blog/posts/2026/12-16-cpp-memo/"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "yamate11のブログ",
+    "logo": {
+      "@type": "ImageObject",
+      "url": "https://yamate11.github.io/blog/favicon.ico"
+    }
+  }
+}
+</script>
+</head>
+
+<body class="" id="top">
+<script>
+    if (localStorage.getItem("pref-theme") === "dark") {
+        document.body.classList.add('dark');
+    } else if (localStorage.getItem("pref-theme") === "light") {
+        document.body.classList.remove('dark')
+    } else if (window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.body.classList.add('dark');
+    }
+
+</script>
+
+<header class="header">
+    <nav class="nav">
+        <div class="logo">
+            <a href="https://yamate11.github.io/blog/" accesskey="h" title="yamate11のブログ (Alt + H)">yamate11のブログ</a>
+            <div class="logo-switches">
+                <button id="theme-toggle" accesskey="t" title="(Alt + T)">
+                    <svg id="moon" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                    <svg id="sun" xmlns="http://www.w3.org/2000/svg" width="24" height="18" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                        stroke-linejoin="round">
+                        <circle cx="12" cy="12" r="5"></circle>
+                        <line x1="12" y1="1" x2="12" y2="3"></line>
+                        <line x1="12" y1="21" x2="12" y2="23"></line>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+                        <line x1="1" y1="12" x2="3" y2="12"></line>
+                        <line x1="21" y1="12" x2="23" y2="12"></line>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <ul id="menu">
+            <li>
+                <a href="https://yamate11.github.io/blog/archives/" title="記事一覧">
+                    <span>記事一覧</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://yamate11.github.io/blog/search/" title="検索 (Alt &#43; /)" accesskey=/>
+                    <span>検索</span>
+                </a>
+            </li>
+            <li>
+                <a href="https://yamate11.github.io/blog/pages/about/" title="筆者">
+                    <span>筆者</span>
+                </a>
+            </li>
+        </ul>
+    </nav>
+</header>
+<main class="main">
+
+<article class="post-single">
+  <header class="post-header">
+    
+    <h1 class="post-title">
+      C&#43;&#43; メモ
+    </h1>
+    <div class="post-meta">2026-12-16   yamate11
+</div>
+  </header> 
+  <div class="post-content"><h2 id="参照-左辺値右辺値const-">参照 (左辺値，右辺値，const, &hellip;.)<a hidden class="anchor" aria-hidden="true" href="#参照-左辺値右辺値const-">#</a></h2>
+<p>表現は型と value category の両方に注意を払う必要がある．</p>
+<h4 id="value-category">value category<a hidden class="anchor" aria-hidden="true" href="#value-category">#</a></h4>
+<ul>
+<li>lvalue: identityを持ち，通常は再利用されるオブジェクト    (Left)</li>
+<li>xvalue: 既存オブジェクトだが，使い捨て扱いされる  (eXpiring)</li>
+<li>prvalue: 新しく作られた値  (Pure Right)</li>
+</ul>
+<p>なお，関数呼出の結果については，戻り値型と 1対1 に対応する．</p>
+<div class="highlight"><pre tabindex="0" style="color:#272822;background-color:#fafafa;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#111">T</span> <span style="color:#111">t</span><span style="color:#111">;</span>
+</span></span><span style="display:flex;"><span><span style="color:#111">T</span> <span style="color:#75af00">f</span><span style="color:#111">();</span>
+</span></span><span style="display:flex;"><span><span style="color:#111">T</span><span style="color:#f92672">&amp;</span> <span style="color:#111">g</span><span style="color:#111">();</span>
+</span></span><span style="display:flex;"><span><span style="color:#111">T</span><span style="color:#f92672">&amp;&amp;</span> <span style="color:#111">h</span><span style="color:#111">();</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#111">T</span><span style="color:#111">{}</span>      <span style="color:#75715e">// prvalue
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#111">t</span>        <span style="color:#75715e">// lvalue
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#111">move</span><span style="color:#111">(</span><span style="color:#111">t</span><span style="color:#111">)</span>  <span style="color:#75715e">// xvalue
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#111">f</span><span style="color:#111">()</span>      <span style="color:#75715e">// prvalue
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#111">g</span><span style="color:#111">()</span>      <span style="color:#75715e">// lvalue
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#111">h</span><span style="color:#111">()</span>      <span style="color:#75715e">// xvalue
+</span></span></span></code></pre></div><p>const / 非const はまた別の観点である．</p>
+<div class="highlight"><pre tabindex="0" style="color:#272822;background-color:#fafafa;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#00a8c8">const</span> <span style="color:#111">T</span> <span style="color:#111">t</span><span style="color:#111">;</span>
+</span></span><span style="display:flex;"><span><span style="color:#111">t</span>           <span style="color:#75715e">// const lvalue
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#111">move</span><span style="color:#111">(</span><span style="color:#111">t</span><span style="color:#111">)</span>     <span style="color:#75715e">// const xvalue
+</span></span></span></code></pre></div><h3 id="参照の初期化">参照の初期化<a hidden class="anchor" aria-hidden="true" href="#参照の初期化">#</a></h3>
+<div class="highlight"><pre tabindex="0" style="color:#272822;background-color:#fafafa;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-text" data-lang="text"><span style="display:flex;"><span>    初期化式              作られるもの           expr の value category
+</span></span><span style="display:flex;"><span>(1)       T&amp;  a = expr;   lvalue 参照            非const lvalue
+</span></span><span style="display:flex;"><span>(2) const T&amp;  a = expr;   const lvalue 参照      lvalue / xvalue / prvalue
+</span></span><span style="display:flex;"><span>(3)       T&amp;&amp; a = expr;   rvalue 参照            非const xvalue / prvalue
+</span></span><span style="display:flex;"><span>(4) const T&amp;&amp; a = expr;   const rvalue 参照      xvalue / prvalue
+</span></span></code></pre></div><p>(1) では，右辺には lvalue を置かねばならず，それは const であってはいけない．</p>
+<div class="highlight"><pre tabindex="0" style="color:#272822;background-color:#fafafa;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#111">T</span> <span style="color:#111">x</span><span style="color:#111">{</span><span style="color:#ae81ff">10</span><span style="color:#111">};</span>
+</span></span><span style="display:flex;"><span><span style="color:#00a8c8">const</span> <span style="color:#111">T</span> <span style="color:#111">y</span><span style="color:#111">{</span><span style="color:#ae81ff">30</span><span style="color:#111">};</span>
+</span></span><span style="display:flex;"><span><span style="color:#111">T</span> <span style="color:#75af00">foo</span><span style="color:#111">()</span> <span style="color:#111">{</span> <span style="color:#111">...</span> <span style="color:#111">}</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#111">T</span><span style="color:#f92672">&amp;</span> <span style="color:#111">a</span> <span style="color:#f92672">=</span> <span style="color:#111">T</span><span style="color:#111">{</span><span style="color:#ae81ff">40</span><span style="color:#111">};</span>   <span style="color:#75715e">// エラー．prvalue
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#111">T</span><span style="color:#f92672">&amp;</span> <span style="color:#111">b</span> <span style="color:#f92672">=</span> <span style="color:#111">foo</span><span style="color:#111">();</span>   <span style="color:#75715e">// エラー．prvalue  
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#111">T</span><span style="color:#f92672">&amp;</span> <span style="color:#111">c</span> <span style="color:#f92672">=</span> <span style="color:#111">x</span><span style="color:#111">;</span>       <span style="color:#75715e">// OK
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#111">T</span><span style="color:#f92672">&amp;</span> <span style="color:#111">d</span> <span style="color:#f92672">=</span> <span style="color:#111">y</span><span style="color:#111">;</span>       <span style="color:#75715e">// エラー．const lvalue
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#111">T</span><span style="color:#f92672">&amp;</span> <span style="color:#111">e</span> <span style="color:#f92672">=</span> <span style="color:#111">move</span><span style="color:#111">(</span><span style="color:#111">x</span><span style="color:#111">);</span> <span style="color:#75715e">// エラー．xvalue
+</span></span></span></code></pre></div><p>(2) const がつくと話が変わって，ほぼなんでも参照できる．
+xvalue / prvalue の場合には，一時オブジェクトの寿命が，変数の有効範囲まで延長される．</p>
+<div class="highlight"><pre tabindex="0" style="color:#272822;background-color:#fafafa;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#00a8c8">const</span> <span style="color:#111">T</span><span style="color:#f92672">&amp;</span> <span style="color:#111">b</span> <span style="color:#f92672">=</span> <span style="color:#111">foo</span><span style="color:#111">();</span>    <span style="color:#75715e">// b は foo が作成した return object を参照する．
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>                       <span style="color:#75715e">// b が生きている間 return object も存在する．
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#111">b</span><span style="color:#111">.</span><span style="color:#111">data</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">50</span><span style="color:#111">;</span>           <span style="color:#75715e">// エラー．b は const
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#00a8c8">const</span> <span style="color:#111">T</span><span style="color:#f92672">&amp;</span> <span style="color:#111">a</span> <span style="color:#f92672">=</span> <span style="color:#111">T</span><span style="color:#111">{</span><span style="color:#ae81ff">40</span><span style="color:#111">};</span>    <span style="color:#75715e">// 上の b と同様の事情
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#00a8c8">const</span> <span style="color:#111">T</span><span style="color:#f92672">&amp;</span> <span style="color:#111">c</span> <span style="color:#f92672">=</span> <span style="color:#111">x</span><span style="color:#111">;</span>        <span style="color:#75715e">// OK．
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#111">c</span><span style="color:#111">.</span><span style="color:#111">data</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">50</span><span style="color:#111">;</span>           <span style="color:#75715e">// エラー．c は const
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#111">x</span><span style="color:#111">.</span><span style="color:#111">data</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">50</span><span style="color:#111">;</span>           <span style="color:#75715e">// OK．
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#00a8c8">const</span> <span style="color:#111">T</span><span style="color:#f92672">&amp;</span> <span style="color:#111">d</span> <span style="color:#f92672">=</span> <span style="color:#111">y</span><span style="color:#111">;</span>        <span style="color:#75715e">// OK．
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#00a8c8">const</span> <span style="color:#111">T</span><span style="color:#f92672">&amp;</span> <span style="color:#111">e</span> <span style="color:#f92672">=</span> <span style="color:#111">move</span><span style="color:#111">{</span><span style="color:#111">x</span><span style="color:#111">};</span>  <span style="color:#75715e">// OK だが，あまり使い途はない．
+</span></span></span></code></pre></div><p>(3) prvalue を，変更可能に参照したいときには，この右辺値参照が使える．</p>
+<div class="highlight"><pre tabindex="0" style="color:#272822;background-color:#fafafa;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#111">T</span><span style="color:#f92672">&amp;&amp;</span> <span style="color:#111">b</span> <span style="color:#f92672">=</span> <span style="color:#111">foo</span><span style="color:#111">();</span>         <span style="color:#75715e">// (2) の b と同様だが，変更可能．
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#111">b</span><span style="color:#111">.</span><span style="color:#111">data</span> <span style="color:#f92672">=</span> <span style="color:#ae81ff">50</span><span style="color:#111">;</span>           <span style="color:#75715e">// OK．
+</span></span></span></code></pre></div><p>(4)の const rvalue 参照は，あまり使い途が無い．</p>
+<h2 id="関数の-return-での注意">関数の return での注意<a hidden class="anchor" aria-hidden="true" href="#関数の-return-での注意">#</a></h2>
+<p>関数 <code>f</code> の復帰値型が <code>T</code> であるとする．
+<code>f</code> のコード中で，<code>T</code> 型の変数 <code>t</code> を作成し，これを返すことが多いが，その場合には，
+最後は <code>return t;</code> と記述して良い．</p>
+<ul>
+<li>NRVO (named return value optimization) が働くときには，copy も move も行われない．</li>
+<li>働かないときでも，copy でなく move が選択される．</li>
+</ul>
+<p>ただし，この <code>t</code> は，ローカル変数でなければならない．構造化束縛は対象外である</p>
+<div class="highlight"><pre tabindex="0" style="color:#272822;background-color:#fafafa;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#111">T</span> <span style="color:#75af00">f</span><span style="color:#111">()</span> <span style="color:#111">{</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#111">...</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#00a8c8">auto</span><span style="color:#f92672">&amp;&amp;</span> <span style="color:#111">[</span><span style="color:#111">t</span><span style="color:#111">,</span> <span style="color:#111">s</span><span style="color:#111">]</span> <span style="color:#f92672">=</span> <span style="color:#111">g</span><span style="color:#111">();</span>   <span style="color:#75715e">// g の復帰値型は pair&lt;T, S&gt;
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span>  <span style="color:#111">...</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#00a8c8">return</span> <span style="color:#111">t</span><span style="color:#111">;</span>    <span style="color:#75715e">// コピー発生．t はローカル変数ではない．
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#111">}</span>
+</span></span></code></pre></div><p>上のコードでは，復帰値を作成する際に，<code>T(const T&amp;)</code> が呼ばれてしまう．
+最後の行は <code>return move(t);</code> とすべきである．</p>
+<p>なお，下のように return のオペランドで一時オブジェクトを作る場合には，復帰値はそれ自体になるので問題無い:</p>
+<div class="highlight"><pre tabindex="0" style="color:#272822;background-color:#fafafa;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span>  <span style="color:#00a8c8">return</span> <span style="color:#75af00">T</span><span style="color:#111">();</span>
+</span></span></code></pre></div><p>また，呼び出し側の <code>T t = f();</code> というコードでは，
+変数 <code>t</code> は，関数 <code>f</code> の復帰値で直接構築されるので，そこでは copy や move は発生しない．</p>
+<h2 id="構造化束縛の考え方">構造化束縛の考え方<a hidden class="anchor" aria-hidden="true" href="#構造化束縛の考え方">#</a></h2>
+<p>expr の型を T として，構造化束縛がサポートされているとする．たとえば <code>T = pair&lt;int, int&gt;</code>．</p>
+<div class="highlight"><pre tabindex="0" style="color:#272822;background-color:#fafafa;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span>      <span style="color:#00a8c8">auto</span>   <span style="color:#111">[</span><span style="color:#111">a</span><span style="color:#111">,</span> <span style="color:#111">b</span><span style="color:#111">]</span> <span style="color:#f92672">=</span> <span style="color:#111">expr</span><span style="color:#111">;</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#00a8c8">auto</span><span style="color:#f92672">&amp;</span>  <span style="color:#111">[</span><span style="color:#111">a</span><span style="color:#111">,</span> <span style="color:#111">b</span><span style="color:#111">]</span> <span style="color:#f92672">=</span> <span style="color:#111">expr</span><span style="color:#111">;</span>
+</span></span><span style="display:flex;"><span><span style="color:#00a8c8">const</span> <span style="color:#00a8c8">auto</span>   <span style="color:#111">[</span><span style="color:#111">a</span><span style="color:#111">,</span> <span style="color:#111">b</span><span style="color:#111">]</span> <span style="color:#f92672">=</span> <span style="color:#111">expr</span><span style="color:#111">;</span>
+</span></span><span style="display:flex;"><span><span style="color:#00a8c8">const</span> <span style="color:#00a8c8">auto</span><span style="color:#f92672">&amp;</span>  <span style="color:#111">[</span><span style="color:#111">a</span><span style="color:#111">,</span> <span style="color:#111">b</span><span style="color:#111">]</span> <span style="color:#f92672">=</span> <span style="color:#111">expr</span><span style="color:#111">;</span>
+</span></span><span style="display:flex;"><span>      <span style="color:#00a8c8">auto</span><span style="color:#f92672">&amp;&amp;</span> <span style="color:#111">[</span><span style="color:#111">a</span><span style="color:#111">,</span> <span style="color:#111">b</span><span style="color:#111">]</span> <span style="color:#f92672">=</span> <span style="color:#111">expr</span><span style="color:#111">;</span>
+</span></span></code></pre></div><p>などがあるが，これらは，</p>
+<div class="highlight"><pre tabindex="0" style="color:#272822;background-color:#fafafa;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#111">(</span><span style="color:#00a8c8">const</span> <span style="color:#960050;background-color:#1e0010">や</span> <span style="color:#f92672">&amp;</span> <span style="color:#960050;background-color:#1e0010">などが同じ</span> <span style="color:#111">T</span> <span style="color:#960050;background-color:#1e0010">の指定</span><span style="color:#111">)</span> <span style="color:#111">tmp</span> <span style="color:#f92672">=</span> <span style="color:#111">expr</span><span style="color:#111">;</span>
+</span></span></code></pre></div><p>とした後に，<code>tmp.first</code> や <code>tmp.second</code> が <code>a</code> や <code>b</code> で書ける，と思えば良い．</p>
+<p>たとえば</p>
+<div class="highlight"><pre tabindex="0" style="color:#272822;background-color:#fafafa;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#00a8c8">const</span> <span style="color:#00a8c8">auto</span><span style="color:#f92672">&amp;</span> <span style="color:#111">[</span><span style="color:#111">a</span><span style="color:#111">,</span> <span style="color:#111">b</span><span style="color:#111">]</span> <span style="color:#f92672">=</span> <span style="color:#111">expr</span><span style="color:#111">;</span>
+</span></span><span style="display:flex;"><span><span style="color:#111">foo</span><span style="color:#111">(</span><span style="color:#111">a</span><span style="color:#111">);</span>
+</span></span></code></pre></div><p>ならば</p>
+<div class="highlight"><pre tabindex="0" style="color:#272822;background-color:#fafafa;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#00a8c8">const</span> <span style="color:#111">pair</span><span style="color:#f92672">&lt;</span><span style="color:#00a8c8">int</span><span style="color:#111">,</span> <span style="color:#00a8c8">int</span><span style="color:#f92672">&gt;&amp;</span> <span style="color:#111">tmp</span> <span style="color:#f92672">=</span> <span style="color:#111">expr</span><span style="color:#111">;</span>
+</span></span><span style="display:flex;"><span><span style="color:#111">foo</span><span style="color:#111">(</span><span style="color:#111">tmp</span><span style="color:#111">.</span><span style="color:#111">first</span><span style="color:#111">);</span>
+</span></span></code></pre></div><p>といった具合．したがってたとえば <code>bar()</code> が <code>pair&lt;int, int&gt;</code> を返す場合，</p>
+<div class="highlight"><pre tabindex="0" style="color:#272822;background-color:#fafafa;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#111">pair</span><span style="color:#f92672">&lt;</span><span style="color:#00a8c8">int</span><span style="color:#111">,</span> <span style="color:#00a8c8">int</span><span style="color:#f92672">&gt;</span> <span style="color:#111">bar</span><span style="color:#111">()</span> <span style="color:#111">{</span> <span style="color:#111">...</span> <span style="color:#111">}</span>
+</span></span><span style="display:flex;"><span><span style="color:#00a8c8">auto</span><span style="color:#f92672">&amp;</span> <span style="color:#111">[</span><span style="color:#111">a</span><span style="color:#111">,</span> <span style="color:#111">b</span><span style="color:#111">]</span> <span style="color:#f92672">=</span> <span style="color:#111">bar</span><span style="color:#111">();</span>   <span style="color:#75715e">// エラー
+</span></span></span><span style="display:flex;"><span><span style="color:#75715e"></span><span style="color:#00a8c8">auto</span><span style="color:#f92672">&amp;&amp;</span> <span style="color:#111">[</span><span style="color:#111">a</span><span style="color:#111">,</span> <span style="color:#111">b</span><span style="color:#111">]</span> <span style="color:#f92672">=</span> <span style="color:#111">bar</span><span style="color:#111">();</span>  <span style="color:#75715e">// OK
+</span></span></span></code></pre></div><p>となる．<code>T&amp;</code> は右辺値を束縛できない．</p>
+<h2 id="複数個の参照の初期化条件分岐">複数個の参照の初期化条件分岐<a hidden class="anchor" aria-hidden="true" href="#複数個の参照の初期化条件分岐">#</a></h2>
+<p>a, b を T 型とする．
+COND が成り立つとき，r1, r2 を a, b への参照，そうでないとき b, a への参照としたい．</p>
+<div class="highlight"><pre tabindex="0" style="color:#272822;background-color:#fafafa;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#111">T</span><span style="color:#f92672">&amp;</span> <span style="color:#111">r1</span> <span style="color:#f92672">=</span> <span style="color:#111">COND</span> <span style="color:#f92672">?</span> <span style="color:#111">a</span> <span style="color:#111">:</span> <span style="color:#111">b</span><span style="color:#111">;</span>
+</span></span><span style="display:flex;"><span><span style="color:#111">T</span><span style="color:#f92672">&amp;</span> <span style="color:#111">r2</span> <span style="color:#f92672">=</span> <span style="color:#111">COND</span> <span style="color:#f92672">?</span> <span style="color:#111">b</span> <span style="color:#111">:</span> <span style="color:#111">a</span><span style="color:#111">;</span>
+</span></span></code></pre></div><p>と書いたりするが，下でも良い．</p>
+<div class="highlight"><pre tabindex="0" style="color:#272822;background-color:#fafafa;-moz-tab-size:4;-o-tab-size:4;tab-size:4;"><code class="language-cpp" data-lang="cpp"><span style="display:flex;"><span><span style="color:#00a8c8">auto</span> <span style="color:#111">[</span><span style="color:#111">r1</span><span style="color:#111">,</span> <span style="color:#111">r2</span><span style="color:#111">]</span> <span style="color:#f92672">=</span> <span style="color:#111">COND</span> <span style="color:#f92672">?</span> <span style="color:#111">tie</span><span style="color:#111">(</span><span style="color:#111">a</span><span style="color:#111">,</span> <span style="color:#111">b</span><span style="color:#111">)</span> <span style="color:#f92672">:</span> <span style="color:#111">tie</span><span style="color:#111">(</span><span style="color:#111">b</span><span style="color:#111">,</span> <span style="color:#111">a</span><span style="color:#111">)</span>
+</span></span></code></pre></div><p><code>tie(a, b)</code> の復帰値型は <code>tuple&lt;T&amp;, T&amp;&gt;</code> であることに注意．</p>
+
+
+  </div>
+
+  <footer class="post-footer">
+<nav class="paginav">
+  <a class="next" href="https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/">
+    <span class="title">Next »</span>
+    <br>
+    <span>尺取り法について</span>
+  </a>
+</nav>
+
+  </footer><p>コメントをどうぞ</p>
+
+<script src="https://y1.is-trm.net/isso/js/embed.min.js"
+     data-isso="https://y1.is-trm.net/isso/">
+</script>
+<section id="isso-thread" data-isso-id="/blog/posts/2026/12-16-cpp-memo/" data-title="C&#43;&#43; メモ">
+</section>
+
+<p>Links to Recent Posts:
+  / <a href="https://yamate11.github.io/blog/posts/2026/12-16-cpp-memo/">C&#43;&#43; メモ</a>
+  / <a href="https://yamate11.github.io/blog/posts/">Posts</a>
+  / <a href="https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/">尺取り法について</a>
+  / <a href="https://yamate11.github.io/blog/posts/2026/12-10-memo-pdf/">PDF</a>
+  / <a href="https://yamate11.github.io/blog/posts/2026/12-05-ketadp-library/">桁DPのライブラリ</a>
+  / <a href="https://yamate11.github.io/blog/posts/2026/12-01-subsequence-regardless-position/">位置で区別しない部分列</a>
+  / <a href="https://yamate11.github.io/blog/posts/2026/07-16-awc0113-e/">AWC0113-E アレルギー検査</a>
+  / <a href="https://yamate11.github.io/blog/posts/2023/12-03-segment-tree-lib/">セグメント木ライブラリ</a>
+  / <a href="https://yamate11.github.io/blog/posts/2026/11-23-stable-sort/">sort() と stable_sort()</a>
+  / <a href="https://yamate11.github.io/blog/posts/2025/05-17-wavelet-matrix-lib/">Wavelet 行列ライブラリ</a>
+</p>
+
+
+</article>
+    </main>
+    
+<footer class="footer">
+    <span>&copy; 2026 <a href="https://yamate11.github.io/blog/">yamate11のブログ</a></span>
+    <span>
+        Powered by
+        <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
+        <a href="https://github.com/adityatelange/hugo-PaperMod/" rel="noopener" target="_blank">PaperMod</a>
+    </span>
+</footer>
+<a href="#top" aria-label="go to top" title="Go to Top (Alt + G)" class="top-link" id="top-link" accesskey="g">
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 6" fill="currentColor">
+        <path d="M12 6H0l6-6z" />
+    </svg>
+</a>
+
+<script>
+    let menu = document.getElementById('menu')
+    if (menu) {
+        menu.scrollLeft = localStorage.getItem("menu-scroll-position");
+        menu.onscroll = function () {
+            localStorage.setItem("menu-scroll-position", menu.scrollLeft);
+        }
+    }
+
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener("click", function (e) {
+            e.preventDefault();
+            var id = this.getAttribute("href").substr(1);
+            if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView({
+                    behavior: "smooth"
+                });
+            } else {
+                document.querySelector(`[id='${decodeURIComponent(id)}']`).scrollIntoView();
+            }
+            if (id === "top") {
+                history.replaceState(null, null, " ");
+            } else {
+                history.pushState(null, null, `#${id}`);
+            }
+        });
+    });
+
+</script>
+<script>
+    var mybutton = document.getElementById("top-link");
+    window.onscroll = function () {
+        if (document.body.scrollTop > 800 || document.documentElement.scrollTop > 800) {
+            mybutton.style.visibility = "visible";
+            mybutton.style.opacity = "1";
+        } else {
+            mybutton.style.visibility = "hidden";
+            mybutton.style.opacity = "0";
+        }
+    };
+
+</script>
+<script>
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+        if (document.body.className.includes("dark")) {
+            document.body.classList.remove('dark');
+            localStorage.setItem("pref-theme", 'light');
+        } else {
+            document.body.classList.add('dark');
+            localStorage.setItem("pref-theme", 'dark');
+        }
+    })
+
+</script>
+<script>
+    document.querySelectorAll('pre > code').forEach((codeblock) => {
+        const container = codeblock.parentNode.parentNode;
+
+        const copybutton = document.createElement('button');
+        copybutton.classList.add('copy-code');
+        copybutton.innerHTML = 'copy';
+
+        function copyingDone() {
+            copybutton.innerHTML = 'copied!';
+            setTimeout(() => {
+                copybutton.innerHTML = 'copy';
+            }, 2000);
+        }
+
+        copybutton.addEventListener('click', (cb) => {
+            if ('clipboard' in navigator) {
+                navigator.clipboard.writeText(codeblock.textContent);
+                copyingDone();
+                return;
+            }
+
+            const range = document.createRange();
+            range.selectNodeContents(codeblock);
+            const selection = window.getSelection();
+            selection.removeAllRanges();
+            selection.addRange(range);
+            try {
+                document.execCommand('copy');
+                copyingDone();
+            } catch (e) { };
+            selection.removeRange(range);
+        });
+
+        if (container.classList.contains("highlight")) {
+            container.appendChild(copybutton);
+        } else if (container.parentNode.firstChild == container) {
+            
+        } else if (codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.nodeName == "TABLE") {
+            
+            codeblock.parentNode.parentNode.parentNode.parentNode.parentNode.appendChild(copybutton);
+        } else {
+            
+            codeblock.parentNode.appendChild(copybutton);
+        }
+    });
+</script>
+</body>
+
+</html>
