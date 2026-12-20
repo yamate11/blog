@@ -6,8 +6,15 @@
     <description>Recent content on yamate11のブログ</description>
     <generator>Hugo -- gohugo.io</generator>
     <language>en</language>
-    <lastBuildDate>Wed, 16 Dec 2026 10:29:02 +0900</lastBuildDate>
+    <lastBuildDate>Sun, 20 Dec 2026 11:32:04 +0900</lastBuildDate>
     <atom:link href="https://yamate11.github.io/blog/index.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>flat unordered map ライブラリ</title>
+      <link>https://yamate11.github.io/blog/posts/2026/12-20-flat-unordered-map-lib/</link>
+      <pubDate>Sun, 20 Dec 2026 11:32:04 +0900</pubDate>
+      <guid>https://yamate11.github.io/blog/posts/2026/12-20-flat-unordered-map-lib/</guid>
+      <description></description>
+    </item>
     <item>
       <title>C&#43;&#43; メモ</title>
       <link>https://yamate11.github.io/blog/posts/2026/12-16-cpp-memo/</link>
