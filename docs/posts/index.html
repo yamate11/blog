@@ -179,7 +179,8 @@
     </h2>
   </header>
   <div class="entry-content">
-    <p></p>
+    <p>簡易的な flat unordered map のライブラリ
+使用法 flat_umap&lt;ll, ll&gt; mp(10000); // 10000個程度までの要素を格納する． mp[5] = 3; // operator [] auto it = mp.find(10); // find auto [it, b] = mp.try_emplace(1, 20); // try_emplace mp.erase(it); // erase. iterator を指定．返却値型は void int rc = mp.erase(10); // erase. T (値の型) を指定． int n = ssize(mp); // ssize bool b = mp.empty(); // empty bool b = mp.contains(); // contains for (auto [k, v] : mp) ....</p>
   </div>
   <footer class="entry-footer">2026-12-20   yamate11</footer>
   <a class="entry-link" aria-label="post link to flat unordered map ライブラリ" href="https://yamate11.github.io/blog/posts/2026/12-20-flat-unordered-map-lib/"></a>
