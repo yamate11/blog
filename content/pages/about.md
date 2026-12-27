@@ -28,3 +28,9 @@ Twitter は， [_yamate11](https://twitter.com/_yamate11) です．
 ## Powered by
 
 Hugo and PaperMod 
+
+## (編集作業用)
+
+* [ローカル](localhost:5080/blog)
+* [リモート](https://yamate11.github.io/blog/)
+
