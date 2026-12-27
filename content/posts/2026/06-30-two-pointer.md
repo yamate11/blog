@@ -1,6 +1,6 @@
 ---
 author: "yamate11"
-title: "尺取り法について"
+title: "尺取り法ライブラリ"
 date: "2026-12-11"
 date_init: "2026-06-30T13:47:37+09:00"
 tags: []
@@ -8,6 +8,8 @@ categories: ["topic"]
 # categories: ["solution"]
 # summary: "要約を書いておく．ここには問題タイトル等は不要" 
 ---
+
+尺取法ライブラリ ([ソース](https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/)) の使用法
 
 ## 概要
 
