@@ -17,6 +17,11 @@
       {{- partial "post_meta.html" . -}}
       {{- partial "translation_list.html" . -}}
       {{- partial "edit_post.html" . -}}
+      <span class="local-remote-links">
+        <a href="http://localhost:5080{{ .RelPermalink }}">local</a>
+        /
+        <a href="https://yamate11.github.io{{ .RelPermalink }}">remote</a>
+      </span>
     </div>
     {{- end }}
   </header>
