@@ -10,7 +10,7 @@
 <meta name="description" content="ポインタベースの Trie ライブラリ． ソース ポイント ポインタと new で実装．Trie という構造体がノードを表す． 実装上，ノードは増やすだけで，削除はしない． (template parameter で指定する) 3つのモードがある．これらのモードは，メンバ関数 insert / erase / search の振舞に影響する TRIE_SET_SINGLE &hellip; set に相当 TRIE_SET_MULTI &hellip; multiset に相当 TRIE_SET_NONE &hellip; どちらにも該当しない ノードに格納するユーザデータを定義できる (user というフィールドがある) 使用法 using MyTrie = Trie&lt;26, &#39;a&#39;, TRIE_SET_SINGLE&gt;; // 文字種類数，先頭文字，モード MyTrie* root = new MyTrie; // Trie の作成． MyTrie* p1 = root-&gt;insert(&#34;abcde&#34;); // 挿入．必要なノードを作ると同時に，「要素」としても登録． MyTrie* p2 = root-&gt;search(&#34;abc&#34;); // 要素ではないので p2 == nullptr MyTrie* p3 = root-&gt;search(&#34;abcde&#34;); // 要素なので，p3 == p1 MyTrie* p4 = root-&gt;get_node(&#34;abc&#34;); // 要素かどうかに関係なくノードを取る // ノードがないときには nullptr が返るが，この場合は，p4 == p2 になる． assert(p3-&gt;reside == 1); // p3が表す文字列は要素である． assert(p4-&gt;reside == 0); // p4が表す文字列は要素でない． root-&gt;insert(&#34;abab&#34;); root-&gt;insert(&#34;abab&#34;); // いまは SINGLE なので，何も起こらない assert(root-&gt;size_st == 2) // 部分木に存在する要素の数． p3-&gt;erase(); // 要素としての削除．葉であってもノードは削除しない． assert(p3-&gt;reside == 0); assert(p4-&gt;size_st == 1); // 文字列 s の全prefixを処理するループ // 長い方から: for (MyTrie* p = root-&gt;get_node(s); p; p = p-&gt;parent) // .">
 <meta name="author" content="yamate11">
 <link rel="canonical" href="https://yamate11.github.io/blog/posts/2025/06-28-trie-with-pointers/">
-<link crossorigin="anonymous" href="/blog/assets/css/stylesheet.1cabf4e726658e01b1c2e572f9b0a2552b24879e5b5a7c16f47a20dc97b59fd4.css" integrity="sha256-HKv05yZljgGxwuVy&#43;bCiVSskh55bWnwW9Hog3Je1n9Q=" rel="preload stylesheet" as="style">
+<link crossorigin="anonymous" href="/blog/assets/css/stylesheet.2b9cdf47b41613bb22ca2800eec014fc43eb70cad42bf5ec7820258534151257.css" integrity="sha256-K5zfR7QWE7siyigA7sAU/EPrcMrUK/XseCAlhTQVElc=" rel="preload stylesheet" as="style">
 <link rel="icon" href="https://yamate11.github.io/blog/favicon.ico">
 <link rel="icon" type="image/png" sizes="16x16" href="https://yamate11.github.io/blog/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="32x32" href="https://yamate11.github.io/blog/favicon-32x32.png">
@@ -216,9 +216,10 @@
     </h1>
     <div class="post-meta">2026-07-11   (初版 2025-06-28)   yamate11
 <span class="local-remote-links">
+        
         <a href="http://localhost:5080/blog/posts/2025/06-28-trie-with-pointers/">local</a>
-        /
-        <a href="https://yamate11.github.io/blog/posts/2025/06-28-trie-with-pointers/">remote</a>
+        / remote
+        
       </span>
     </div>
   </header> 
