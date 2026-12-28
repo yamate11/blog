@@ -171,7 +171,7 @@ $r$ を進めるタイミングで実行すべき内容を記述した関数を�
 
 ### テンプレートパラメタ
 
-* `last_flag`: false ならパターン1 (最初に成り立つrを処理)，true ならパターン2 (最後に成り立つ r を処理)
+* `last_flag`: TP_FIRST ならパターン1 (最初に成り立つrを処理)，TP_LAST ならパターン2 (最後に成り立つ r を処理)
 * `itvl_kd`: 整数．意味は次の通り．
     * TP_ITVL_NONE ... $l$，$r$ の大小関係に制限無し
     * TP_ITVL_LE ... $l \leq r$ に制限．
@@ -251,7 +251,7 @@ $K$ と列 $(S_i)$ が与えられる．$S_i \times S_{i + 1} \times \dots S_{j}
     return b;
   };
   auto proc = [&](ll, ll) -> void {};
-  two_pointer<true> tp(0, lim, 0, lim);
+  two_pointer<TP_LAST> tp(0, lim, 0, lim);
   tp.run(cond, proc);
   cout << ans << "\n";
 ```
