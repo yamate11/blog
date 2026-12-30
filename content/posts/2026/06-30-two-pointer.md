@@ -11,8 +11,6 @@ showtoc: true
 tocopen: false
 ---
 
-a
-
 尺取法ライブラリ twoPointer ([ソース](https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/)) の使用法
 
 ## 概要
