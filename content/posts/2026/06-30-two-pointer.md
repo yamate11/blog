@@ -11,7 +11,7 @@ showtoc: true
 tocopen: false
 ---
 
-尺取法ライブラリ ([ソース](https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/)) の使用法
+尺取法ライブラリ twoPointer ([ソース](https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/)) の使用法
 
 ## 概要
 
@@ -234,13 +234,28 @@ cond 関数で条件が成り立つたびに，該当データを適当な場所
 
 ## 一般形
 
+### 概要
+
+```cpp
+template <bool last_flag, int itvl_kd = 0>
+struct two_pointer {
+  two_pointer(ll l_min_, ll l_max_, ll r_min_, ll r_max_) { ... }
+
+  template<...省略...>
+  void run(auto cond, auto proc, 
+           inc_l_tp inc_l=tp_noop, inc_r_tp inc_r=tp_noop, dec_r_tp dec_r=nullptr) { ... }
+};
+```
+
 ### テンプレートパラメタ
 
-* `last_flag`: TP_FIRST ならパターン1 (最初に成り立つrを処理)，TP_LAST ならパターン2 (最後に成り立つ r を処理)
+* `last_flag`: ブール値．意味は次の通り．
+    * `TP_FIRST` ... パターン1 (最初に成り立つ r を処理)
+    * `TP_LAST` ... パターン2 (最後に成り立つ r を処理)
 * `itvl_kd`: 整数．意味は次の通り．
-    * TP_ITVL_NONE ... $l$，$r$ の大小関係に制限無し
-    * TP_ITVL_LE ... $l \leq r$ に制限．
-    * TP_ITVL_LT ... $l < r$ に制限．
+    * `TP_ITVL_NONE` ... $l$，$r$ の大小関係に制限無し
+    * `TP_ITVL_LE` ... $l \leq r$ に制限．
+    * `TP_ITVL_LT` ... $l < r$ に制限．
 
 ### 構築子
 
@@ -260,6 +275,7 @@ void run(auto cond, auto proc, auto inc_l, auto inc_r, auto dec_r)
 
 ## 例題
 
+<!--
 ### ABC032-C
 
 [ABC032-C - 列](https://atcoder.jp/contests/abc032/tasks/abc032_c)
@@ -269,6 +285,7 @@ $K$ と列 $(S_i)$ が与えられる．$S_i \times S_{i + 1} \times \dots S_{j}
 
 ```cpp
 ```
+-->
 
 ### ABC229-D
 
@@ -328,8 +345,18 @@ $K$ と列 $(S_i)$ が与えられる．$S_i \times S_{i + 1} \times \dots S_{j}
 $[l, r]$ で，$A_l, A_{l + 1}, \dots, A_r$ が等差数列となるものを数える．
 
 ```cpp
+  ll N;  cin >> N;
+  vector<ll> A(N);   REP(i, 0, N) cin >> A[i];
+  ll ans = 0;  
+  auto cond = [&](ll l, ll r) -> bool {
+    return l + 1 == r or A[l + 1] - A[l] == A[r - 1] - A[r - 2];
+  };
+  auto proc = [&](ll l, ll r) -> void { ans += r - l; };
+  run_tp_last_itvl_ne(N, cond, proc); // inc_l, inc_r は省略可能
+  cout << ans << "\n";
 ```
 
+<!--
 ### ARC022-B
 
 [ARC022-B - 細長いお菓子](https://atcoder.jp/contests/arc022/tasks/arc022_2)
@@ -339,6 +366,7 @@ $A_l, A_{l + 1}, \dots, A_r$ に重複が無い $[l, r]$ について，$r - l +
 
 ```cpp
 ```
+-->
 
 ### AWC0219-D
 
@@ -366,6 +394,55 @@ $N$ 枚のカードが1列に並んでおり，左から $i$ 番目のカード�
   cout << ans << "\n";
 ```
 
+### 第13回日本情報オリンピック本戦 C - バームクーヘン
+
+非負整数列 $A_0, \dots, A_{N - 1}$ ($N \geq 3$) が与えられる．
+$A_{N + i} := A_i$ として，
+$0 \leq a < b < c < N$ なる整数 $a, b, c$ に対する
+$\min(A_a + \dots + A_{b - 1},\\; A_b + \dots + A_{c - 1},\\; A_c + \dots + A_{N + a - 1})$
+の最大値を求めよ．
+
+```cpp
+  ll N; cin >> N;
+  vector<ll> A(N);  REP(i, 0, N) cin >> A[i];
+  
+  vector<ll> S(2*N + 1);   // 2周分累積和
+  REP(i, 0, 2*N) S[i + 1] = S[i] + A[i % N];
+
+  ll z = 0;    // l, r, z が3つの分割点．
+  auto balance = [&](ll l, ll r) -> void { while (S[z] - S[r] < S[l + N] - S[z]) z++; };
+  auto best_rzl = [&](ll l, ll r) -> ll { return max(S[l + N] - S[z], S[z - 1] - S[r]); };
+
+  ll ans = 0;  
+  auto inc_l = [&](ll l, ll r) -> void { balance(l + 1, r); };
+  auto inc_r = [&](ll l, ll r) -> void { balance(l, r + 1); };
+  auto cond = [&](ll l, ll r) -> bool { return S[r] - S[l] >= best_rzl(l, r); };
+  auto proc = [&](ll l, ll r) -> void {
+    updMax(ans, best_rzl(l, r));
+    updMax(ans, S[r - 1] - S[l]);
+  };
+
+  balance(0, 0);
+  run_tp_first_itvl(N, cond, proc, inc_l, inc_r);
+  cout << ans << "\n";
+```
+
+(「バームクーヘン」が見通しよく記述できて嬉しい)
+
+2周分の累積和を $S$ とする．
+
+2つの分割点 $l, r$ を決めた場合，$r$ と $N + l$ のほぼ中間に分割点 $z$ を置きたい．
+正確には，$S[z] - S[r] \geq S[N + l] - S[z]$ が成り立つ最小の $z$ とする．
+関数 `balance` がこれを実現する．
+この $l, r$ に対する $[r, N + l)$ の最善の分割は，
+balance の値を $z$ として，$z$ か $z - 1$ である．
+分割した2部分の小さい方の値は，前者では $S[N + l] - S[z]$ で，後者では $S[z - 1] - S[r]$ で，
+これらの大きい方が最善の分割値となる．関数 `best_rzl` がこれを実現する．
+
+$l$ と $r$ で尺取をする．$l$ や $r$ を移動したら $z$ を移動する必要があるので，
+`inc_l`, `inc_r` はそのように書く．引数 $l$ や $r$ には移動前の値が与えられることに注意．
+$l$ に対して，$[l, r)$ の値が $[r, l + N)$ の最善分割値以上になるまで $r$ を移動すると，
+この最善分割値と，その一つ前の $[l, r - 1)$ の値が，答の候補となる．
 
 ----
 
