@@ -1,7 +1,7 @@
 ---
 author: "yamate11"
 title: "尺取り法ライブラリ"
-date: "2026-12-28T06:20:00+09:00"
+date: "2026-12-30T06:20:00+09:00"
 date_init: "2026-06-30T13:47:37+09:00"
 tags: []
 categories: ["topic"]
@@ -10,6 +10,8 @@ categories: ["topic"]
 showtoc: true
 tocopen: false
 ---
+
+a
 
 尺取法ライブラリ twoPointer ([ソース](https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/)) の使用法
 
