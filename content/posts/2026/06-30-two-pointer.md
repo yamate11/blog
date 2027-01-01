@@ -1,7 +1,7 @@
 ---
 author: "yamate11"
 title: "尺取り法ライブラリ"
-date: "2026-12-30T06:20:00+09:00"
+date: "2026-12-31"
 date_init: "2026-06-30T13:47:37+09:00"
 tags: []
 categories: ["topic"]
@@ -11,70 +11,84 @@ showtoc: true
 tocopen: false
 ---
 
-尺取法ライブラリ twoPointer ([ソース](https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/)) の使用法
+尺取法ライブラリ twoPointer ([ソース](https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/)) の使用法を説明する．
+
+狭いところで成り立つ性質については，両端を __大きな所から始めて減らしながら__ 探索することが大きな特徴である
+(広いところで成り立つ性質については，普通通り，両端を小さな所から始めて増やしながら探索する)．
+こうすることで，どちらの場合でも __性質が初めて成り立つところ__ が探している場所になる．
+
+## 前提
+
+以下のコードでは，次が宣言されているものとする
+
+```cpp
+using namespace std;
+using ll = long long;
+```
+
 
 ## 概要
 
-単調性を持つ条件を尺取法で処理するためのライブラリ．
+単調性を持つ条件 $P(l, r)$ を尺取法で処理するためのライブラリ．
+$P$ の性質に応じて，2通りのパターンがある．
 
-* ポインタ $l, r \in [0, N]$ によって，半開区間 $I = [l, r)$ を表現するとき
-    * 各 $l$ に対し，最初に条件 $P(I)$ が成り立つ $r$ に対し，処理を行う: パターン1
-    * 各 $l$ に対し，最後に条件 $P(I)$ が成り立つ $r$ に対し，処理を行う: パターン2
-* 区間を表現するとは限らない2つのポインタ
-  $l \in [\min_l, \max_l]$ と $r \in [\min_r, \max_r]$ を動かすときは，一般形を使う．
+* パターン1:
+    * $P(l, r), \\; l' \leq l, \\; r \leq r' \implies P(l', r')$ である場合．
+    * 各 $l$ に対し，$P(l, r)$ が成り立つ最小の $r$ で何らかの処理をする．
+    * 探索は最小の $(l, r)$ からはじめ，$l$，$r$ を __増やしながら__ $P(l, r)$ の真偽を判定していく．
+* パターン2:
+    * $P(l, r), \\; l \leq l', \\; r' \leq r \implies P(l', r')$ である場合．
+    * 各 $l$ に対し，$P(l, r)$ が成り立つ最大の $r$ で何らかの処理をする．
+    * 探索は最大の $(l, r)$ からはじめ，$l$，$r$ を __減らしながら__ $P(l, r)$ の真偽を判定していく．
 
-## 準備
+$[l, r)$ が半開区間を表現するとき ($0 \leq l \leq r \leq N$) に限る探索を行うことや，
+空でない半開区間 ($0 \leq l < r \leq N$) に限る探索を行うこともできる．
+そのような制約を付けないことも可能である．
 
-次を確認する．
+## 基本的な使い方
 
-* パターン1 (最初に条件が成り立つところで処理) かパターン2 (最後に条件が成り立つところで処理) か．
-* 非空区間のみを扱うか．空区間も扱うか．
+以下では，半開区間を表す場合だけに限る使い方の説明をする．
 
-5つの関数 `cond`, `proc`, `inc_l`, `inc_r`, `dec_r` のうち，どれを定義すべきか，次の記述から決定する．
+まず，パターンは 1 か 2 か．空区間を扱うかどうか確認する．
 
-* 処理は l, r だけで足りるか．尺取の進行にともなって値が変わっていくユーザ定義補助データが必要か．
-    * l, r だけで足りるのなら，条件判定 `cond` と答の更新 `proc` のみを定義すれば良い．
-    * 補助データが必要なら，`cond` と `proc` に加えて，
-      l, r が1増えるときに補助データを変更する `inc_l` と `inc_r` を定義する．
+次に，処理は l, r (と最初に設定するデータ) だけで記述できるか，それとも，
+尺取の進行にともなって更新していくユーザ定義補助データが必要かを確認する．
 
-パターン1ならここで終了．パターン2の場合には，さらに，次を検討する．
+* l, r だけで足りるのなら，2つのコールバック関数を定義すれば良い．
+    * `cond(l, r)` ... 条件判定を行う 
+    * `proc(l, r)` ... 答の更新を行う 
+* 補助データが必要なら，`cond`，`proc` に加えて，次の2つのコールバック関数も定義する．
+    * `next_l(l, r)` ... $l$ が 1 増える/減る ときに補助データを更新する 
+    * `next_r(l, r)` ... $r$ が 1 増える/減る ときに補助データを変更する 
 
-* パターン2で補助データを使う場合，それは条件判定だけで必要か，答の計算にも必要か．
-    * 条件判定でしか使わないのなら，ここで終了．
-    * 答の計算にも使う場合，r が1減る際に補助データを変更する `dec_r` を定義する．
-      定義が難しい場合については後述．
+最後に，コールバック関数などを引数にして，実行関数を呼び出す．
 
 ## テンプレート
+
+下のテンプレートをコピー・ペーストして編集する．
+確実に修正が必要な部分には `@@@` マークを付している．
 
 ```cpp
   // The code below is based on a template written in my web page:
   // https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/
 
-  ll N = @@@;     // typically from input
-  // ...
-  // ll ans = 0;  
+  ll N = @@@;                    // l and r move from 0 to N, inclusive.
+  ll/modint/whatever ans = @@@;  // You usually need a variable for the answer.
+  // ll sum = 0;                 // Define aux data if needed.
 
-  // changing aux data just before l is incremented
-  auto inc_l = [&]([[maybe_unused]] ll l, [[maybe_unused]] ll r) -> void {  
-    return;
+  // update aux data when l is changed.
+  // l is BEFORE inc (pattern 1) or AFTER dec (pattern 2)
+  auto next_l = [&]([[maybe_unused]] ll l, [[maybe_unused]] ll r) -> void {  
+    // sum -= A[l];  // pattern 1
+    // sum += A[l];  // pattern 2
   };
 
-  // changing aux data just before r is incremented
-  auto inc_r = [&]([[maybe_unused]] ll l, [[maybe_unused]] ll r) -> void {  
-    return;
+  // update aux data when r is changed.
+  // r is BEFORE inc (pattern 1) or AFTER dec (pattern 2)
+  auto next_r = [&]([[maybe_unused]] ll l, [[maybe_unused]] ll r) -> void {  
+    // sum += A[r];  // pattern 1
+    // sum -= A[r];  // pattern 2
   };
-
-  // (only for pattern2) changing aux data just after r is decremented
-  // One of the following blocks is always needed for pattern 2.
-#if 1
-  [[maybe_unused]]
-  auto dec_r = nullptr;
-#else
-  [[maybe_unused]]
-  auto dec_r = [&]([[maybe_unused]] ll l, [[maybe_unused]] ll r) -> void {
-    return;
-  };    
-#endif
 
   // the condition
   auto cond = [&]([[maybe_unused]] ll l, [[maybe_unused]] ll r) -> bool {  
@@ -83,96 +97,74 @@ tocopen: false
 
   // updating the answer
   auto proc = [&]([[maybe_unused]] ll l, [[maybe_unused]] ll r) -> void {
+    @@@;
     // ans += r - l;
-    return;
   };
 
-  // erase except for one
-  run_tp_first_itvl(   N, cond, proc, inc_l, inc_r);
-  run_tp_first_itvl_ne(N, cond, proc, inc_l, inc_r);
-  run_tp_last_itvl(    N, cond, proc, inc_l, inc_r, dec_r);
-  run_tp_last_itvl_ne( N, cond, proc, inc_l, inc_r, dec_r);
+  // Choose one.
+  @@@;
+  // constexpr bool direction = TP_INC;   // pattern 1
+  // constexpr bool direction = TP_DEC;   // pattern 2
+  
+  // Choose one.
+  @@@;
+  // constexpr bool non_empty = false;    // allow empty intervals
+  // constexpr bool non_empty = true;     // prohibit empty intervals
+
+  { // If needed, remove or edit this block.
+    if constexpr (non_empty) {
+      if constexpr      (direction == TP_INC) next_r(0, 0);
+      else if constexpr (direction == TP_DEC) next_l(N - 1, N);
+    }
+  }
+
+  run_tp_itvl<direction, non_empty>(N, cond, proc, next_l, next_r);
 ```
 
 ## テンプレートの説明
 
 ```cpp
-  ll N = @@@;     // typically from input
-  // ...
-  // ll ans = 0;  
+  ll N = @@@;                    // l and r move from 0 to N, inclusive.
+  ll/modint/whatever ans = @@@;  // You usually need a variable for the answer.
+  // ll sum = 0;                 // Define aux data if needed.
 ```
 
-ここで指定した $N$ に対し，$[0, N)$ の部分区間が尺取りの対象となる．
-部分区間は，この後で記述する関数群の引数 $l, r$ によって半開区間 $[l, r)$ として表現される．
-後述の `inc_l`, `inc_r`, `dec_r`, `cond`, `proc` が呼び出されるときには，
-$0 \leq l \leq r \leq N$ が成立する．
-最後に呼び出す関数の選択によって，部分区間を空でない区間に制限することもでき，その場合には
-$0 \leq l < r \leq N$ となる．
+尺取りの対象が $[0, N)$ の部分区間となる $N$ を指定する．
+部分区間は，
+この後で記述するコールバック関数群の引数 $l, r$ によって，半開区間 $[l, r)$ として表現される．
+常に $0 \leq l \leq r \leq N$ が成立する．
+空でない区間に制限するときには，常に $0 \leq l < r \leq N$ が成立する．
 
-この後の関数内で値を管理するのに使用する変数なども定義する．
-典型的には，答を足し込む変数 ans が必要であろう．
+コールバック関数内で値を管理するのに使用する変数なども定義する．
+おそらく，答を足し込む変数 ans は必要であろう．
+また，尺取りの間なんらかの値を管理するユーザ定義補助データが必要であれば，ここで定義する．
+例としては，部分区間の和，部分区間に現れる数の集合などがある．
 
 
 ```cpp
-  // changing aux data just before l is incremented
-  auto inc_l = [&]([[maybe_unused]] ll l, [[maybe_unused]] ll r) -> void {  
-    return;
+  // update aux data when l is changed.
+  // l is BEFORE inc (pattern 1) or AFTER dec (pattern 2)
+  auto next_l = [&]([[maybe_unused]] ll l, [[maybe_unused]] ll r) -> void {  
+    // sum -= A[l];  // pattern 1
+    // sum += A[l];  // pattern 2
+  };
+
+  // update aux data when r is changed.
+  // r is BEFORE inc (pattern 1) or AFTER dec (pattern 2)
+  auto next_r = [&]([[maybe_unused]] ll l, [[maybe_unused]] ll r) -> void {  
+    // sum += A[r];  // pattern 1
+    // sum -= A[r];  // pattern 2
   };
 ```
 
-$l$ を進めるタイミングで実行すべき内容を記述した関数 `inc_l` を用意する．
-なにかを数えているときに，範囲が狭まるのにともなって数が減る，などを想定している．
-特になければテンプレートのまま (なにもしない) で良い．
+ユーザ定義補助データを用いる時には，
+$l$ と $r$ を進めるタイミングでデータを更新するためのコールバック関数 `next_l` と `next_r` を定義する．
+用いないときにはテンプレートのままでよい (削除しなくても良い)．
 
-この関数は，$l$ がインクリメントされる直前に呼び出される．
-呼出時には $l < N$ であり，非空区間に限定する場合には $l < N - 1$ である．
-
-```cpp
-  // changing aux data just before r is incremented
-  auto inc_r = [&]([[maybe_unused]] ll l, [[maybe_unused]] ll r) -> void {  
-    return;
-  };
-```
-
-$r$ を進めるタイミングで実行すべき内容を記述した関数 `inc_r` を用意する．
-なにかを数えているときに，範囲が広がるのにともなって数が増える，などを想定している．
-特になければテンプレートのまま (なにもしない) で良い．
-
-この関数は，$r$ がインクリメントされる直前に呼び出される．呼出時には $r < N$ である．
-
-なお，$l$ をインクリメントした結果 $l \leq r$ や (非空の場合の) $l < r$ という制約が破れることのないように，
-必要な場合には $l$ より $r$ を先にインクリメントする (当然 `inc_r` も呼ばれる) ようになっている．
-
-`inc_l` は，1つの $l$ に対してたかだか 1 回しか呼ばれないが，
-`inc_r` は (パターン2で `dec_r` が有効になっていると) 同じ $r$ に対して複数回呼ばれることがあることに注意する．
-
-```cpp
-  // (only for pattern2) changing aux data just after r is decremented
-  // One of the following blocks is always needed for pattern 2.
-#if 1
-  [[maybe_unused]]
-  auto dec_r = nullptr;
-#else
-  [[maybe_unused]]
-  auto dec_r = [&]([[maybe_unused]] ll l, [[maybe_unused]] ll r) -> void {
-    return;
-  };    
-#endif
-```
-
-$r$ を戻すタイミングで実行すべき内容を記述した関数 `dec_r` を用意する．
-
-これは，パターン2 (最後に成り立つものを処理) のみで意味がある．
-パターン2では，おおむね，$r$ ポインタを進めていって初めて条件が成り立たなかったとき，
-1つ前の $r$ の値について (答の更新などの) 処理を行うことになる．
-答の更新処理でユーザ定義補助データを使うのなら，
-`dec_r` を定義すると，必要があるときには関数 `proc` の呼び出し前後に，
-`dec_r` / `inc_r` が呼び出され，補助データの一時的巻き戻しが行われる．
-`dec_r` は `inc_r` の逆になっている必要がある．
-
-この関数は，$r$ がデクリメントされた __直後に__ 呼び出される．呼出時には $r < N$ である．
-
-`dec_r` の値を `nullptr` にしておけば，一時的巻き戻しは行われない．
+引数 `l`，`r` は，__パターン1では増加前の値__，__パターン2では減少後の値__ をとる．
+変更前の値を $l, r$，変更後の値を $l', r'$ とすれば，
+どちらのパターンでも $0 \leq l \leq r \leq N$ と $0 \leq l' \leq r' \leq N$ の両方が成立する．
+非空区間に限る場合にはさらに $l < r$ と $l' < r'$ が成立する．
 
 ```cpp
   // the condition
@@ -181,99 +173,198 @@ $r$ を戻すタイミングで実行すべき内容を記述した関数 `dec_r
   };
 ```
 
-条件が成り立つかどうか判定する関数 `cond` を用意する．
+条件が成り立つかどうか判定するコールバック関数 `cond` を用意する．
 成り立てば true を，成り立たなければ false を返すように書く．
 
 ```cpp
   // updating the answer
   auto proc = [&]([[maybe_unused]] ll l, [[maybe_unused]] ll r) -> void {
+    @@@;
     // ans += r - l;
-    return;
   };
 ```
 
-答の更新方法 (典型的には，変数 ans に値を足し込む) を指定する関数 `proc` を用意する．
+答の更新方法 (たとえば，変数 ans になにかを足し込む) を指定する関数 `proc` を用意する．
+この関数は，次のように呼ばれる．
+* パターン1: 各 $l$ に対して，条件が成り立つ最小の $r$ が引数になる．
+* パターン2: 各 $l$ に対して，条件が成り立つ最大の $r$ が引数になる．
 
-この関数は，次のように呼び出される．
-
-* パターン1では，各 $l$ に対して条件を成り立たせる最小の $r$ を引数として呼ばれる．
-* パターン2では，各 $l$ に対して条件を成り立たせる最大の $r$ を引数として呼ばれる．
-
-いずれも，そのような $r$ が存在しない場合には呼ばれない．
-特に，パターン2では引数 r に渡される値と，最後に条件がチェックされたときの $r$
-の値とは一般には異なることに注意する．
-
-ユーザ定義補助データは，`dec_r` 関数が適切に定義されていれば $r$ と対応する値になっている．
-`dec_r` の定義ができない場合には，ずれることがある．このような場合には，
-cond 関数で条件が成り立つたびに，該当データを適当な場所に保管しておき，proc 関数ではそのデータを参照する
-方法が考えられる．
-  * データが $l$ の値に依存しないのであれば，これで問題無いはずである．
-  * データが $l$ の値に依存するとしても，「最大値を求める」などで
-    条件が成り立つ半開区間 $[l, r)$ の中で極大な区間だけを処理すれば十分な場合も，この方法が使える．
+そのような $r$ が存在しない場合には呼ばれない．
 
 ```cpp
-  // erase except for one
-  run_tp_first_itvl(   N, cond, proc, inc_l, inc_r);
-  run_tp_first_itvl_ne(N, cond, proc, inc_l, inc_r);
-  run_tp_last_itvl(    N, cond, proc, inc_l, inc_r, dec_r);
-  run_tp_last_itvl_ne( N, cond, proc, inc_l, inc_r, dec_r);
+  // Choose one.
+  @@@;
+  // constexpr bool direction = TP_INC;   // pattern 1
+  // constexpr bool direction = TP_DEC;   // pattern 2
+
+  // Choose one.
+  @@@;
+  // constexpr bool non_empty = false;    // allow empty intervals
+  // constexpr bool non_empty = true;     // prohibit empty intervals
+
 ```
 
-上で用意した変数，関数を引数にしてライブラリ関数を呼び出すことで，尺取が実行される．
-関数名は `run_tp_A_itvl[_ne]` である．
+パターン1 か パターン2 か，空区間を許すかどうかに応じて，どちらかを有効にする．
+  
+```cpp
+  { // If needed, remove or edit this block.
+    if constexpr (non_empty) {
+      if constexpr      (direction == TP_INC) next_r(0, 0);
+      else if constexpr (direction == TP_DEC) next_l(N - 1, N);
+    }
+  }
+```
 
-* A の first はパターン1 (最初に成り立つ r を処理)，last はパターン2 (最後に成り立つ r を処理)
-  を意味する．
-* `_ne` がついている関数は，非空区間を意味する．$0 \leq l < r \leq N$ の制約が課される．
-  初期値としては，$l = 0, r = 1$ が与えられる．ユーザ定義補助データも，この区間に対応するものから始める必要がある
-  （`inc_r(0, 0)` を呼ぶのが簡単かもしれない）．
-* `_ne` がついていない関数での制約は，$0 \leq l \leq r \leq N$ である．
-  たとえば $l = 2, r = 2$ と $l = 3, r = 3$ は別のものとして扱われる．
+この部分は，ユーザ補助データを用い，かつ，探索を非空区間のみに限る場合に関係する．
+そうでない場合にはテンプレートのままで良い．
 
-適切な1行を残し，他の3行を削除する．
+次の `run_*` 関数を呼ぶ前に，
+データを $(l, r)$ の初期値に対応したものにしておく必要がある．
+非空区間に限る場合の初期値は，パターン1では $(0,1)$，パターン2では $(N - 1,N)$ である．
+`next_r(0, 0)` や `next_l(N - 1, N)` を呼ぶことで，これが実現できることが多い．
+上のコードはそのように書いている．
+
+はじめから自分でデータを初期値に合わせて設定している場合や，
+`next_r(0, 0)` や `next_l(N - 1, N)` の実行が不適切な場合などには，
+この部分を削除・変更する必要があるかもしれない．
+
+
+```cpp
+  run_tp_itvl<direction, non_empty>(N, cond, proc, next_l, next_r);
+```
+
+引数 `next_l`, `next_r` は省略可能である．また，`non_empty` の既定値は false である．
+
+この関数を呼ぶことで，尺取が実行される．`run` の実行は，次のように行われる．
+
+まず，$(l, r)$ を初期値に設定する．これは，
+空区間を許す場合にはパターン 1/2 に応じて $(0,0)$ / $(N,N)$ であり，
+許さない場合には $(0,1)$ / $(N-1,N)$ である．
+その後，基本的には，$l$ を1つずつ 増やし/減らし ながら
+`cond(l, r)` が成り立つまで $r$ を1つずつ 増やし/減らし ていき，
+成り立ったら `proc(l, r)` を実行する．
+ただし，移動すると順序制約
+($l \leq r$ のこと．空区間を許さない場合には $l < r$ のこと)
+が成り立たなくなってしまう場合には，$l$ と $r$ の移動順を入れ替えることで，
+常に順序制約が満たされるようにする．
+
+4つのコールバック関数に対して，次が保証される．
+
+* 引数 $l$ と $r$ の値は区間 $[0, N]$ 内にあり，順序制約が満たされる．
+* 同一の引数組は1度しか呼ばれず，呼ばれる順序は $(l, r)$ の辞書式順序で 昇順/降順 である．
+  
+
 
 ## 一般形
 
 ### 概要
 
 ```cpp
-template <bool last_flag, int itvl_kd = 0>
-struct two_pointer {
-  two_pointer(ll l_min_, ll l_max_, ll r_min_, ll r_max_) { ... }
-
-  template<...省略...>
-  void run(auto cond, auto proc, 
-           inc_l_tp inc_l=tp_noop, inc_r_tp inc_r=tp_noop, dec_r_tp dec_r=nullptr) { ... }
-};
+  run_tp<dir>(l_min, l_max, r_min, r_max, cond, proc, next_l, next_r, constr);
 ```
 
 ### テンプレートパラメタ
 
-* `last_flag`: ブール値．意味は次の通り．
-    * `TP_FIRST` ... パターン1 (最初に成り立つ r を処理)
-    * `TP_LAST` ... パターン2 (最後に成り立つ r を処理)
-* `itvl_kd`: 整数．意味は次の通り．
-    * `TP_ITVL_NONE` ... $l$，$r$ の大小関係に制限無し
-    * `TP_ITVL_LE` ... $l \leq r$ に制限．
-    * `TP_ITVL_LT` ... $l < r$ に制限．
+* `dir` はブール値である．設定可能な値と意味は次の通り
+    * `TP_INC` (false) ... パターン1
+    * `TP_DEC` (true) ... パターン2
 
-### 構築子
+### 引数
 
-```cpp
-two_pointer(ll l_min, ll l_max, ll r_min, ll r_max)
-```
+`l_min`, `l_max`, `r_min`, `r_max` は，$l$ と $r$ の動く範囲を指定する．
 
-$l$ と $r$ の範囲を指定する．
+`cond`, `proc`, `next_l`, `next_r` については，テンプレートの説明を参照．
+`next_l` と `next_r` は省略可能であり，その場合にはなにもしない関数が設定される．
 
-### run 関数
+`constr` は，制約を示す，$l$, $r$ を引数にとってブール値を返す関数に対応する．
+`constr(l, r)` が true を返す $(l,r)$ のみが探索される．
+制約関数は，単調でなければならない．開始点では true を返さなければならない．
+良く用いる制約を表す3つの構造体があらかじめ定義されているので，
+これらのオブジェクトを `constr` の引数に用いることができる．
 
-```
-void run(auto cond, auto proc, auto inc_l, auto inc_r, auto dec_r)
-```
+* `tp_constr_none`: 制約しない．
+* `tp_constr_le`: $l \leq r$ に制限する．半開区間を表す際に用いる．
+* `tp_constr_lt`: $l < r$ に制限する．非空半開区間を表す際に用いる．
 
-テンプレートの説明を参照．`inc_l`，`inc_r`，`dec_r` は省略可能．
+`constr` は省略可能であり，その場合には制約はない．
+
 
 ## 例題
+
+### 例題1
+
+非負整数列 $A_0, \dots, A_{N - 1}$ と整数 $T$ が与えられる．
+空でない連続部分列であって和が $T$ 以上であるものはいくつあるか．
+
+```cpp
+  ll solve(ll N, const vector<ll>& A, ll T) {
+    vector<ll> S(N + 1);
+    for (ll i = 0; i < N; i++) S[i + 1] = S[i] + A[i];
+    ll ans = 0;
+    auto cond = [&](ll l, ll r) { return S[r] - S[l] >= T; };
+    auto proc = [&](ll, ll r) { ans += N - r + 1; };
+    run_tp_itvl<TP_INC, true>(N, cond, proc);
+    return ans;
+  }
+```
+
+パターン1で，非空区間に限っている．
+累積和を使えば，ユーザ定義補助データは不要である．
+
+```cpp
+  ll solve(ll N, const vector<ll>& A, ll T) {
+    ll ans = 0;
+    ll sum = 0;
+    auto inc_l = [&](ll l, ll) { sum -= A[l]; };
+    auto inc_r = [&](ll, ll r) { sum += A[r]; };
+    auto cond = [&](ll, ll) { return sum >= T; };
+    auto proc = [&](ll, ll r) { ans += N - r + 1; };
+    inc_r(0, 0);
+    run_tp_itvl<TP_INC, true>(N, cond, proc, inc_l, inc_r);
+    return ans;
+  }
+```
+
+累積和を用いずに，ユーザ定義補助データ `sum` を用いた解である．
+区間 $[l, r)$ の和を表している．
+初期値 $l = 0, r = 1$ の時には `sum` の値は `A[0]` であるべきで，
+`inc_r(0, 0)` を呼ぶことでそれを実現している．
+
+### 例題2
+
+非負整数列 $A_0, \dots, A_{N - 1}$ と整数 $T$ が与えられる．
+空でない連続部分列であって和が $T$ 未満であるものはいくつあるか．
+
+```cpp
+  ll solve(ll N, const vector<ll>& A, ll T) {
+    vector<ll> S(N + 1);
+    for (ll i = 0; i < N; i++) S[i + 1] = S[i] + A[i];
+    ll ans = 0;
+    auto cond = [&](ll l, ll r) { return S[r] - S[l] < T; };
+    auto proc = [&](ll l, ll r) { ans += r - (l + 1) + 1; };
+    run_tp_itvl<TP_DEC, true>(N, cond, proc);
+    return ans;
+  }
+```
+
+例題1を解いて，全非空区間数から引いても良いが，直接数えるとすると，
+パターン2になる．
+
+```cpp
+  ll solve(ll N, const vector<ll>& A, ll T) {
+    ll ans = 0;
+    ll sum = 0;
+    auto dec_l = [&](ll l, ll) { sum += A[l]; };
+    auto dec_r = [&](ll, ll r) { sum -= A[r]; };
+    auto cond = [&](ll, ll) { return sum < T; };
+    auto proc = [&](ll l, ll r) { ans += r - (l + 1) + 1; };
+    dec_l(N - 1 , N);
+    run_tp_itvl<TP_DEC, true>(N, cond, proc, dec_l, dec_r);
+    return ans;
+  }
+```
+
+例題1と同様に，ユーザ定義補助データ `sum` を用いた解である．
 
 <!--
 ### ABC032-C
@@ -287,29 +378,60 @@ $K$ と列 $(S_i)$ が与えられる．$S_i \times S_{i + 1} \times \dots S_{j}
 ```
 -->
 
-### ABC229-D
+### 例題3
 
 [ABC229-D - Longest X](https://atcoder.jp/contests/abc229/tasks/abc229_d)
+の部分問題
 
-`X` と `.` からなる文字列が与えられる．`.` を `X` に置き換えることが最大 $K$ 回できる．
-このあとで `X` を最大何個連続させられるか．
+`X` と `.` からなる長さ $N$ の空でない文字列 $S$ と，正整数 $K$ が与えられる．
+$S$の連続部分列であって `.` を $K$ 個以下含むものの長さの最大値を求めよ．
 
 ```cpp
-  string S; cin >> S;
-  ll K; cin >> K;
-  ll N = ssize(S);
-  ll ans = 0;
-  ll numDots = 0;
-  auto inc_l = [&](ll l, ll) -> void { if (S[l] == '.') numDots--; };
-  auto inc_r = [&](ll, ll r) -> void { if (S[r] == '.') numDots++; };
-  auto dec_r = [&](ll, ll r) -> void { if (S[r] == '.') numDots--; };
-  auto cond = [&](ll, ll) -> bool { return numDots <= K; };
-  auto proc = [&](ll l, ll r) -> void { updMax(ans, r - l); };
-  run_tp_last_itvl(N, cond, proc, inc_l, inc_r, dec_r);
-  // proc でユーザ定義補助データ numDots を使っていないので，次の呼出でも可．
-  //     run_tp_last_itvl(N, cond, proc, inc_l, inc_r);
-  cout << ans << "\n";
+  ll solve(ll N, const string& S, ll K) {
+    ll ans = 0;
+    ll numDots = 0;
+    auto dec_l = [&](ll l, ll) { if (S[l] == '.') numDots++; };
+    auto dec_r = [&](ll, ll r) { if (S[r] == '.') numDots--; };
+    auto cond = [&](ll, ll) { return numDots <= K; };
+    auto proc = [&](ll l, ll r) { ans = max(ans, r - l); };
+    run_tp_itvl<TP_DEC, false>(N, cond, proc, dec_l, dec_r);
+    return ans;
+  }
 ```
+
+空列以外で条件を満たすものが必ずあるので，探索を非空区間に限る必要はない．
+
+### AWC0219-D
+
+[AWC0219-D - 番号が重ならない取り除き方](https://atcoder.jp/contests/awc0219/tasks/awc0219_d)
+
+$N$ 枚のカードが1列に並んでおり，左から $i$ 番目のカードには整数 $A_i$ が書かれている．
+空でない連続した区間であって，その区間のカードを取り除くと残ったカードの番号がすべて異なることになるものの数を求めよ．
+
+```cpp
+  ll solve(ll N, const vector<ll>& A) {
+    ll ans = 0;
+
+    // ユーザ定義補助データの初期化
+    unordered_map<ll, ll> mp;   // 整数ごとの枚数
+    ll dup_cnt = 0;             // 重複している数
+    // 初期値は， [0, N) - [0, 1) での各枚数と重複数
+    for (ll i = 1; i < N; i++) if (mp[A[i]]++ == 1) dup_cnt++;
+
+    auto inc_l = [&](ll l, ll) { if (mp[A[l]]++ == 1) dup_cnt++; };
+    auto inc_r = [&](ll, ll r) { if (--mp[A[r]] == 1) dup_cnt--; };
+    auto cond = [&](ll, ll) -> bool { return dup_cnt == 0; };
+    auto proc = [&](ll, ll r) { ans += N + 1 - r; };
+
+    // inc_r(0, 0); // 呼ばない
+    run_tp_itvl<TP_INC, true>(N, cond, proc, inc_l, inc_r);
+    return ans;
+  }
+```
+
+ユーザ定義補助データを用いて，かつ，非空区間に限る探索であるが，
+初期状態 ($l = 0, r = 1$) に対応するデータを自分で構築しているので，
+`run` の直前に `inc_r(0, 0)` は呼ばない．
 
 ### ABC246-D
 
@@ -321,22 +443,28 @@ $K$ と列 $(S_i)$ が与えられる．$S_i \times S_{i + 1} \times \dots S_{j}
 * 非負整数の組 $(a, b)$ で，$X = a^3 + a^2b + ab^2 + b^3$ を満たすものが存在する．
 
 ```cpp
-  ll N; cin >> N;
-  ll lim = llroot(N, 3) + 1;  // llroot(N, 3) は，e <= N^{1/3} < e + 1 となる整数 e
-  ll ans = lim * lim * lim;
+  ll solve(ll N) {        
+    ll L = llroot(N, 3) + 1;  // llroot(N, 3) は，e <= N^{1/3} < e + 1 となる整数 e
+    ll ans = L*L*L;
   
-  auto f = [&](ll l, ll r) -> ll {
-    ll rr = lim - r;
-    return   l * l * l   +   l * l * rr   +   l * rr * rr   +   rr * rr * rr;
-  };
-  auto cond = [&](ll l, ll r) -> bool { return f(l, r) >= N; };
-  auto proc = [&](ll l, ll r) -> void { updMin(ans, f(l, r)); };
-  two_pointer<TP_LAST> tp(0, lim, 0, lim);
-  tp.run(cond, proc);
-  cout << ans << "\n";
+    auto f = [&](ll a, ll b) -> ll { return a*a*a + a*a*b + a*b*b + b*b*b; };
+    auto cond = [&](ll l, ll r) -> bool { return f(l, L - r) >= N; };
+    auto proc = [&](ll l, ll r) -> void { ans = min(ans, f(l, L - r)); };
+
+    run_tp<TP_DEC>(0, L, 0, L, cond, proc);
+    return ans;
+  }
 ```
 
+一般形を使う．制約無し．
 
+$N^{1/3}$ より大きな整数 $L$ をとる．
+$f(a, b) = a^3 + a^2b + ab^2 + b^3$ として，
+述語 $P(a, b)$ を $f(a, L - b) \geq N$ で定義すると，$P$ は $[0, L] \times [0, L]$ で単調である．
+$b$ が $L$ から $0$ まで動くとき，$L - b$ は $0$ から $L$ までのすべての値を取るので，
+これで必要な組合せは全部探索できる．
+
+<!--
 
 ### ABC369-C
 
@@ -352,11 +480,10 @@ $[l, r]$ で，$A_l, A_{l + 1}, \dots, A_r$ が等差数列となるものを数
     return l + 1 == r or A[l + 1] - A[l] == A[r - 1] - A[r - 2];
   };
   auto proc = [&](ll l, ll r) -> void { ans += r - l; };
-  run_tp_last_itvl_ne(N, cond, proc); // inc_l, inc_r は省略可能
+  run_tp_itvl<TP_DEC, true>(N, cond, proc);
   cout << ans << "\n";
 ```
 
-<!--
 ### ARC022-B
 
 [ARC022-B - 細長いお菓子](https://atcoder.jp/contests/arc022/tasks/arc022_2)
@@ -368,44 +495,19 @@ $A_l, A_{l + 1}, \dots, A_r$ に重複が無い $[l, r]$ について，$r - l +
 ```
 -->
 
-### AWC0219-D
-
-[AWC0219-D - 番号が重ならない取り除き方](https://atcoder.jp/contests/awc0219/tasks/awc0219_d)
-
-$N$ 枚のカードが1列に並んでおり，左から $i$ 番目のカードには整数 $A_i$ が書かれている．
-空でない連続した区間であって，その区間のカードを取り除くと残ったカードの番号がすべて異なることになるものの数を求めよ．
-
-```cpp
-  ll N; cin >> N;
-  vector<ll> A(N);
-  unordered_map<ll, ll> mp;
-  ll dup_cnt = 0;
-  REP(i, 0, N) {
-    cin >> A[i];
-    if (mp[A[i]]++ == 1) dup_cnt++;
-  }
-  ll ans = 0;
-  auto inc_l = [&](ll l, ll) { if (mp[A[l]]++ == 1) dup_cnt++; };
-  auto inc_r = [&](ll, ll r) { if (--mp[A[r]] == 1) dup_cnt--; };
-  auto cond = [&](ll, ll) -> bool { return dup_cnt == 0; };
-  auto proc = [&](ll, ll r) { ans += N + 1 - r; };
-  inc_r(0, 0);
-  run_tp_first_itvl_ne(N, cond, proc, inc_l, inc_r);
-  cout << ans << "\n";
-```
 
 ### 第13回日本情報オリンピック本戦 C - バームクーヘン
 
-非負整数列 $A_0, \dots, A_{N - 1}$ ($N \geq 3$) が与えられる．
+[第13回日本情報オリンピック本戦 C - バームクーヘン](https://atcoder.jp/contests/joi2014ho/tasks/joi2014ho3)
+
+正整数列 $A_0, \dots, A_{N - 1}$ ($N \geq 3$) が与えられる．
 $A_{N + i} := A_i$ として，
 $0 \leq a < b < c < N$ なる整数 $a, b, c$ に対する
 $\min(A_a + \dots + A_{b - 1},\\; A_b + \dots + A_{c - 1},\\; A_c + \dots + A_{N + a - 1})$
 の最大値を求めよ．
 
 ```cpp
-  ll N; cin >> N;
-  vector<ll> A(N);  REP(i, 0, N) cin >> A[i];
-  
+ll solve(ll N, const vector<ll>& A) {
   vector<ll> S(2*N + 1);   // 2周分累積和
   REP(i, 0, 2*N) S[i + 1] = S[i] + A[i % N];
 
@@ -417,14 +519,12 @@ $\min(A_a + \dots + A_{b - 1},\\; A_b + \dots + A_{c - 1},\\; A_c + \dots + A_{N
   auto inc_l = [&](ll l, ll r) -> void { balance(l + 1, r); };
   auto inc_r = [&](ll l, ll r) -> void { balance(l, r + 1); };
   auto cond = [&](ll l, ll r) -> bool { return S[r] - S[l] >= best_rzl(l, r); };
-  auto proc = [&](ll l, ll r) -> void {
-    updMax(ans, best_rzl(l, r));
-    updMax(ans, S[r - 1] - S[l]);
-  };
+  auto proc = [&](ll l, ll r) -> void { ans = max(ans, max(best_rzl(l, r), S[r-1] - S[l]));};
 
   balance(0, 0);
-  run_tp_first_itvl(N, cond, proc, inc_l, inc_r);
-  cout << ans << "\n";
+  run_tp_itvl<TP_INC>(N, cond, proc, inc_l, inc_r);
+  return ans;
+}
 ```
 
 (「バームクーヘン」が見通しよく記述できて嬉しい)

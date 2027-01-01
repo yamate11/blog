@@ -179,13 +179,13 @@
     </h2>
   </header>
   <div class="entry-content">
-    <p>尺取法ライブラリ twoPointer (ソース ) の使用法
-概要 単調性を持つ条件を尺取法で処理するためのライブラリ．
-ポインタ $l, r \in [0, N]$ によって，半開区間 $I = [l, r)$ を表現するとき 各 $l$ に対し，最初に条件 $P(I)$ が成り立つ $r$ に対し，処理を行う: パターン1 各 $l$ に対し，最後に条件 $P(I)$ が成り立つ $r$ に対し，処理を行う: パターン2 区間を表現するとは限らない2つのポインタ $l \in [\min_l, \max_l]$ と $r \in [\min_r, \max_r]$ を動かすときは，一般形を使う． 準備 次を確認する．
-パターン1 (最初に条件が成り立つところで処理) かパターン2 (最後に条件が成り立つところで処理) か． 非空区間のみを扱うか．空区間も扱うか． 5つの関数 cond, proc, inc_l, inc_r, dec_r のうち，どれを定義すべきか，次の記述から決定する．
-処理は l, r だけで足りるか．尺取の進行にともなって値が変わっていくユーザ定義補助データが必要か． l, r だけで足りるのなら，条件判定 cond と答の更新 proc のみを定義すれば良い． 補助データが必要なら，cond と proc に加えて， l, r が1増えるときに補助データを変更する inc_l と inc_r を定義する． パターン1ならここで終了．パターン2の場合には，さらに，次を検討する．...</p>
+    <p>尺取法ライブラリ twoPointer (ソース ) の使用法を説明する．
+狭いところで成り立つ性質については，両端を 大きな所から始めて減らしながら 探索することが大きな特徴である (広いところで成り立つ性質については，普通通り，両端を小さな所から始めて増やしながら探索する)． こうすることで，どちらの場合でも 性質が初めて成り立つところ が探している場所になる．
+前提 以下のコードでは，次が宣言されているものとする
+using namespace std; using ll = long long; 概要 単調性を持つ条件 $P(l, r)$ を尺取法で処理するためのライブラリ． $P$ の性質に応じて，2通りのパターンがある．
+パターン1: $P(l, r), \; l’ \leq l, \; r \leq r’ \implies P(l’, r’)$ である場合． 各 $l$ に対し，$P(l, r)$ が成り立つ最小の $r$ で何らかの処理をする． 探索は最小の $(l, r)$ からはじめ，$l$，$r$ を 増やしながら $P(l, r)$ の真偽を判定していく． パターン2: $P(l, r), \; l \leq l’, \; r’ \leq r \implies P(l’, r’)$ である場合． 各 $l$ に対し，$P(l, r)$ が成り立つ最大の $r$ で何らかの処理をする． 探索は最大の $(l, r)$ からはじめ，$l$，$r$ を 減らしながら $P(l, r)$ の真偽を判定していく． $[l, r)$ が半開区間を表現するとき ($0 \leq l \leq r \leq N$) に限る探索を行うことや， 空でない半開区間 ($0 \leq l &lt; r \leq N$) に限る探索を行うこともできる． そのような制約を付けないことも可能である．...</p>
   </div>
-  <footer class="entry-footer">2026-12-30   (初版 2026-06-30)   yamate11</footer>
+  <footer class="entry-footer">2026-12-31   (初版 2026-06-30)   yamate11</footer>
   <a class="entry-link" aria-label="post link to 尺取り法ライブラリ" href="https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/"></a>
 </article>
 
@@ -394,7 +394,7 @@ for f in din_*.txt; do echo $f; { cat $f; ./cans &lt; $f; } | ./cans naive ; don
     </main>
     
 <footer class="footer">
-    <span>&copy; 2026 <a href="https://yamate11.github.io/blog/">yamate11のブログ</a></span>
+    <span>&copy; 2027 <a href="https://yamate11.github.io/blog/">yamate11のブログ</a></span>
     <span>
         Powered by
         <a href="https://gohugo.io/" rel="noopener noreferrer" target="_blank">Hugo</a> &
