@@ -2,16 +2,19 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
   xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
+    <loc>https://yamate11.github.io/blog/posts/</loc>
+    <lastmod>2027-01-02T09:10:53+09:00</lastmod>
+  </url><url>
+    <loc>https://yamate11.github.io/blog/</loc>
+    <lastmod>2027-01-02T09:10:53+09:00</lastmod>
+  </url><url>
+    <loc>https://yamate11.github.io/blog/posts/2027/01-02-shakutori-list/</loc>
+    <lastmod>2027-01-02T09:10:53+09:00</lastmod>
+  </url><url>
     <loc>https://yamate11.github.io/blog/categories/</loc>
     <lastmod>2026-12-31T00:00:00+00:00</lastmod>
   </url><url>
-    <loc>https://yamate11.github.io/blog/posts/</loc>
-    <lastmod>2026-12-31T00:00:00+00:00</lastmod>
-  </url><url>
     <loc>https://yamate11.github.io/blog/categories/topic/</loc>
-    <lastmod>2026-12-31T00:00:00+00:00</lastmod>
-  </url><url>
-    <loc>https://yamate11.github.io/blog/</loc>
     <lastmod>2026-12-31T00:00:00+00:00</lastmod>
   </url><url>
     <loc>https://yamate11.github.io/blog/posts/2026/06-30-two-pointer/</loc>
